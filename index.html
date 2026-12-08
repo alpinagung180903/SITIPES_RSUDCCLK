@@ -75,7 +75,7 @@
                     </button>
                     <button id="btn-role-ipsrs" onclick="switchRole('ipsrs')" class="flex items-center gap-2 px-3 py-1.5 rounded-lg text-sm font-medium transition-all text-slate-600 hover:text-slate-900">
                         <i data-lucide="hard-hat" class="w-4 h-4"></i>
-                        <span class="hidden sm:inline">Pekerja IPSRS</span>
+                        <span id="ipsrs-role-label" class="hidden sm:inline">Area IPSRS</span>
                         <span class="sm:hidden">IPSRS</span>
                     </button>
                 </div>
@@ -88,17 +88,54 @@
         <div class="max-w-7xl mx-auto flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-sm">
             <div class="flex items-center gap-2 text-teal-800">
                 <i data-lucide="info" class="w-4 h-4 shrink-0"></i>
-                <span id="role-description">Anda sedang login sebagai <strong>Admin Ruangan</strong>. Anda dapat membuat laporan kerusakan dan melakukan Approve jika perbaikan telah selesai.</span>
+                <span id="role-description">Anda sedang menggunakan akses Admin Ruangan. Anda dapat membuat laporan dan mengonfirmasi hasil pekerjaan.</span>
             </div>
             <!-- Filter Ruangan Khusus Admin Ruangan -->
             <div id="ruangan-selector-box" class="flex items-center gap-2">
                 <label for="active-room" class="text-xs font-semibold text-teal-900 uppercase">Ruangan Anda:</label>
                 <select id="active-room" onchange="renderReports()" class="bg-white border border-teal-200 text-teal-900 text-xs font-medium rounded-lg px-2.5 py-1.5 focus:outline-none focus:ring-2 focus:ring-teal-500">
                     <option value="IGD (Instalasi Gawat Darurat)">IGD (Instalasi Gawat Darurat)</option>
+                    <option value="Bag.Keuangan">Bag.Keuangan</option>
+                    <option value="Bag.Penunjang">Bag.Penunjang</option>
+                    <option value="Bag.Umum &amp; Kepeg">Bag.Umum &amp; Kepeg</option>
+                    <option value="CSSD">CSSD</option>
+                    <option value="Gudang Farmasi">Gudang Farmasi</option>
+                    <option value="HCU">HCU</option>
+                    <option value="HEMODIALISA">HEMODIALISA</option>
+                    <option value="IBS">IBS</option>
+                    <option value="ICU">ICU</option>
+                    <option value="Kinanti 1B">Kinanti 1B</option>
+                    <option value="Kinanti 2A">Kinanti 2A</option>
+                    <option value="Kinanti 2B">Kinanti 2B</option>
+                    <option value="Kinanti 3A">Kinanti 3A</option>
+                    <option value="Kinanti 3B">Kinanti 3B</option>
+                    <option value="Klinik Anak">Klinik Anak</option>
+                    <option value="Klinik Bedah">Klinik Bedah</option>
+                    <option value="Klinik Dalam">Klinik Dalam</option>
+                    <option value="Klinik DOTS&amp;PDP">Klinik DOTS&amp;PDP</option>
+                    <option value="Klinik Fisioterapi">Klinik Fisioterapi</option>
+                    <option value="Klinik Gigi">Klinik Gigi</option>
+                    <option value="Klinik Jantung">Klinik Jantung</option>
+                    <option value="Klinik Jiwa">Klinik Jiwa</option>
+                    <option value="Klinik Kandungan">Klinik Kandungan</option>
+                    <option value="Klinik Kulit&amp;Kelamin">Klinik Kulit&amp;Kelamin</option>
+                    <option value="Klinik Mata">Klinik Mata</option>
+                    <option value="Klinik Ortopedi">Klinik Ortopedi</option>
+                    <option value="Klinik Paru">Klinik Paru</option>
+                    <option value="Klinik Syaraf">Klinik Syaraf</option>
+                    <option value="Klinik THT">Klinik THT</option>
+                    <option value="Laboratorium">Laboratorium</option>
+                    <option value="Laundry">Laundry</option>
+                    <option value="Neonatalogi">Neonatalogi</option>
+                    <option value="NICU">NICU</option>
+                    <option value="Obgyn">Obgyn</option>
+                    <option value="PICU">PICU</option>
+                    <option value="R.Direktur">R.Direktur</option>
+                    <option value="R.Jenazah">R.Jenazah</option>
+                    <option value="Radiologi">Radiologi</option>
+                    <option value="Ruang VK">Ruang VK</option>
                     <option value="Poli Anak">Poli Anak</option>
                     <option value="Ruang Rawat Inap Mawar">Ruang Rawat Inap Mawar</option>
-                    <option value="Laboratorium">Laboratorium</option>
-                    <option value="Radiologi">Radiologi</option>
                 </select>
             </div>
         </div>
@@ -140,6 +177,27 @@
         </div>
 
     </main>
+
+    <!-- MODAL LOGIN IPSRS -->
+    <div id="modal-login-ipsrs" class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-[60] hidden items-center justify-center p-4 no-print">
+        <div class="bg-white rounded-2xl max-w-sm w-full shadow-xl border border-slate-200 overflow-hidden">
+            <div class="px-6 py-4 bg-blue-50 border-b border-blue-100">
+                <h3 class="font-bold text-slate-800">Masuk Area IPSRS</h3>
+                <p class="text-xs text-slate-500 mt-1">Masukkan password khusus petugas IPSRS.</p>
+            </div>
+            <form class="p-6 space-y-4" onsubmit="loginIpsrs(event)">
+                <div>
+                    <label for="ipsrs-login-password" class="block text-sm font-medium text-slate-700 mb-1">Password IPSRS</label>
+                    <input id="ipsrs-login-password" type="password" required autocomplete="current-password" placeholder="Masukkan password" class="w-full border border-slate-300 rounded-xl px-3.5 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500">
+                </div>
+                <p id="ipsrs-login-error" class="hidden text-xs text-rose-600">Password tidak sesuai.</p>
+                <div class="flex justify-end gap-2">
+                    <button type="button" onclick="closeModal('modal-login-ipsrs')" class="px-4 py-2 rounded-xl text-sm text-slate-600 hover:bg-slate-100">Batal</button>
+                    <button id="btn-login-ipsrs" type="submit" class="px-4 py-2 rounded-xl text-sm font-semibold bg-blue-600 hover:bg-blue-700 text-white">Masuk</button>
+                </div>
+            </form>
+        </div>
+    </div>
 
     <!-- MODAL 1: Form Laporan Baru (Admin Ruangan) -->
     <div id="modal-lapor" class="fixed inset-0 bg-slate-900/50 backdrop-blur-sm z-40 hidden items-center justify-center p-4 no-print">
@@ -379,6 +437,7 @@
         // ================================================================
         const API_URL = 'https://script.google.com/macros/s/AKfycbxdXjmRUoy3QHS2QGJsTbJBA-Pb2oby2_3ykYcxeRvZxns_6N_nWGROmoBP7Aisg29k/exec';
         let currentRole = 'ruangan';
+        let ipsrsPassword = ''; // hanya disimpan di memori halaman, tidak di localStorage
         let reports = [];
         let isSyncing = false;
 
@@ -454,7 +513,7 @@
                 const response = await fetch(API_URL, {
                     method: 'POST',
                     headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-                    body: JSON.stringify({ action, data: payload })
+                    body: JSON.stringify({ action, data: payload, password: (['update','delete','login'].includes(action) ? (payload.password || ipsrsPassword) : '') })
                 });
                 if (!response.ok) throw new Error(`HTTP ${response.status}`);
                 const result = await response.json();
@@ -484,7 +543,9 @@
                 butuhSparepart: String(r.butuhSparepart || 'Tidak Ada'),
                 detailSparepart: String(r.detailSparepart || '-'),
                 status: String(r.status || 'Menunggu Respon'),
-                createdAt: String(r.createdAt || '')
+                createdAt: String(r.createdAt || ''),
+                approvalBy: String(r.approvalBy || ''),
+                approvalAt: String(r.approvalAt || '')
             };
         }
 
@@ -502,32 +563,93 @@
             return String(value ?? '').replace(/[&<>"']/g, ch => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]));
         }
 
-        // --- SWITCH ROLE (ADMIN RUANGAN VS PEKERJA IPSRS) ---
+        // --- LOGIN / LOGOUT DAN PERGANTIAN HAK AKSES ---
         function switchRole(role) {
-            currentRole = role;
+            if (role === 'ipsrs' && !ipsrsPassword) {
+                document.getElementById('ipsrs-login-password').value = '';
+                document.getElementById('ipsrs-login-error').classList.add('hidden');
+                document.getElementById('modal-login-ipsrs').classList.remove('hidden');
+                document.getElementById('modal-login-ipsrs').classList.add('flex');
+                setTimeout(() => document.getElementById('ipsrs-login-password').focus(), 50);
+                return;
+            }
+            if (role === 'ipsrs' && ipsrsPassword) {
+                // Tombol IPSRS saat sudah aktif berfungsi sebagai logout.
+                logoutIpsrs();
+                return;
+            }
+            currentRole = 'ruangan';
+            applyRoleUI();
+        }
+
+        async function loginIpsrs(event) {
+            event.preventDefault();
+            const button = document.getElementById('btn-login-ipsrs');
+            const password = document.getElementById('ipsrs-login-password').value;
+            button.disabled = true;
+            button.textContent = 'Memeriksa...';
+            try {
+                const ok = await verifyIpsrsPassword(password);
+                if (!ok) {
+                    document.getElementById('ipsrs-login-error').classList.remove('hidden');
+                    return;
+                }
+                ipsrsPassword = password;
+                currentRole = 'ipsrs';
+                closeModal('modal-login-ipsrs');
+                applyRoleUI();
+                showToast('Berhasil masuk ke area IPSRS.');
+            } catch (err) {
+                document.getElementById('ipsrs-login-error').textContent = err.message || 'Login gagal. Periksa koneksi backend.';
+                document.getElementById('ipsrs-login-error').classList.remove('hidden');
+            } finally {
+                button.disabled = false;
+                button.textContent = 'Masuk';
+            }
+        }
+
+        async function verifyIpsrsPassword(password) {
+            const response = await fetch(API_URL, {
+                method: 'POST',
+                headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+                body: JSON.stringify({ action: 'login', password })
+            });
+            const result = await response.json();
+            if (result.status !== 'success') return false;
+            return true;
+        }
+
+        function logoutIpsrs() {
+            ipsrsPassword = '';
+            currentRole = 'ruangan';
+            applyRoleUI();
+            showToast('Anda telah keluar dari area IPSRS.');
+        }
+
+        function applyRoleUI() {
             const btnRuangan = document.getElementById('btn-role-ruangan');
             const btnIpsrs = document.getElementById('btn-role-ipsrs');
             const banner = document.getElementById('role-banner');
             const desc = document.getElementById('role-description');
             const roomBox = document.getElementById('ruangan-selector-box');
             const btnLapor = document.getElementById('btn-open-lapor');
-
-            if (role === 'ruangan') {
+            if (currentRole === 'ruangan') {
                 btnRuangan.className = 'flex items-center gap-2 px-3 py-1.5 rounded-lg text-sm font-medium transition-all bg-white text-teal-700 shadow-sm';
                 btnIpsrs.className = 'flex items-center gap-2 px-3 py-1.5 rounded-lg text-sm font-medium transition-all text-slate-600 hover:text-slate-900';
+                document.getElementById('ipsrs-role-label').textContent = 'Area IPSRS';
                 banner.className = 'bg-teal-50 border-b border-teal-100 py-3 px-4 no-print';
-                desc.innerHTML = 'Anda sedang login sebagai <strong>Admin Ruangan</strong>. Anda dapat membuat laporan kerusakan dan melakukan Approve jika perbaikan telah selesai.';
+                desc.innerHTML = 'Anda menggunakan akses <strong>Admin Ruangan</strong>. Buat laporan dan konfirmasi hasil pekerjaan setelah diperiksa.';
                 roomBox.classList.remove('hidden');
                 btnLapor.classList.remove('hidden');
             } else {
                 btnIpsrs.className = 'flex items-center gap-2 px-3 py-1.5 rounded-lg text-sm font-medium transition-all bg-white text-blue-700 shadow-sm';
                 btnRuangan.className = 'flex items-center gap-2 px-3 py-1.5 rounded-lg text-sm font-medium transition-all text-slate-600 hover:text-slate-900';
+                document.getElementById('ipsrs-role-label').textContent = 'Keluar IPSRS';
                 banner.className = 'bg-blue-50 border-b border-blue-100 py-3 px-4 no-print';
-                desc.innerHTML = 'Anda sedang login sebagai <strong>Pekerja / Teknisi IPSRS</strong>. Anda dapat melihat semua laporan masuk, mengisi analisa kerusakan & sparepart, memperbarui status, dan mencetak Berita Acara.';
+                desc.innerHTML = 'Area <strong>IPSRS aktif</strong>. Anda dapat mengisi analisa, tindakan, sparepart, memperbarui status, dan menghapus laporan.';
                 roomBox.classList.add('hidden');
                 btnLapor.classList.add('hidden');
             }
-
             renderReports();
         }
 
@@ -600,7 +722,7 @@
                     } else if (item.status === 'Approved') {
                         actionButtons += `
                             <div class="w-full flex items-center justify-between bg-emerald-50 border border-emerald-200 text-emerald-800 text-xs font-medium px-3 py-2 rounded-xl">
-                                <span class="flex items-center gap-1.5"><i data-lucide="badge-check" class="w-4 h-4 text-emerald-600"></i> Telah Di-Approve Ruangan</span>
+                                <span class="flex items-center gap-1.5"><i data-lucide="badge-check" class="w-4 h-4 text-emerald-600"></i> Dikonfirmasi oleh ${escapeHTML(item.approvalBy || item.pelapor || "Petugas Ruangan")}</span>
                                 <button onclick="openPrintModal('${escapeHTML(item.id)}')" class="text-teal-700 hover:underline font-semibold flex items-center gap-1">
                                     <i data-lucide="eye" class="w-3.5 h-3.5"></i> Lihat BA
                                 </button>
@@ -821,13 +943,15 @@
             const idx = reports.findIndex(r => r.id === id);
             if (idx < 0) return showToast('Laporan tidak ditemukan.');
             if (reports[idx].status !== 'Sudah Selesai') return showToast('Hanya laporan yang sudah selesai yang dapat di-approve.');
-            if (!confirm(`Setujui penyelesaian laporan ${id}?`)) return;
-            const updated = { ...reports[idx], status: 'Approved' };
-            const saved = await syncToGoogleSheet('approve', updated);
+            if (!confirm(`Konfirmasi bahwa pekerjaan pada laporan ${id} sudah diterima oleh ruangan?`)) return;
+            const namaPetugas = (prompt('Masukkan nama petugas ruangan yang menerima hasil pekerjaan:') || '').trim();
+            if (!namaPetugas) return showToast('Nama petugas ruangan wajib diisi.');
+            const updated = { ...reports[idx], status: 'Approved', approvalBy: namaPetugas, approvalAt: getFormattedDate() };
+            const saved = await syncToGoogleSheet('approve', { id, confirmationName: namaPetugas });
             if (!saved) return;
             reports[idx] = normalizeReport(updated);
             renderReports();
-            showToast('Laporan telah di-approve. Berita acara siap dicetak.');
+            showToast('Konfirmasi ruangan berhasil. BA sekarang disetujui dan siap dicetak.');
         }
 
         async function deleteLaporan(id) {
@@ -869,10 +993,11 @@
                 ? `Ada Pergantian: ${item.detailSparepart}`
                 : 'Tidak Ada Pergantian Sparepart';
             document.getElementById('doc-teknisi').textContent = item.teknisi;
-            document.getElementById('doc-status').textContent = `SELESAI & DI-APPROVE RUANGAN (${item.tanggalSelesai})`;
+            document.getElementById('doc-status').textContent = `SELESAI & DIKONFIRMASI RUANGAN (${item.approvalAt || item.tanggalSelesai})`;
 
             document.getElementById('ttd-pelapor').textContent = item.pelapor;
             document.getElementById('ttd-ruangan').textContent = item.ruangan;
+            document.getElementById('ttd-pelapor').textContent = item.approvalBy || item.pelapor;
             document.getElementById('doc-tgl-selesai').textContent = `Dicetak pada: ${getFormattedDate()}`;
             document.getElementById('ttd-teknisi').textContent = item.teknisi;
 

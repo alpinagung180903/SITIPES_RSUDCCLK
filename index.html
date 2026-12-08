@@ -608,16 +608,23 @@
             }
         }
 
-        async function verifyIpsrsPassword(password) {
-            const response = await fetch(API_URL, {
-                method: 'POST',
-                headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-                body: JSON.stringify({ action: 'login', password })
-            });
-            const result = await response.json();
-            if (result.status !== 'success') return false;
-            return true;
-        }
+     
+async function verifyIpsrsPassword(password) {
+    const response = await fetch(API_URL, {
+        method: 'POST',
+        headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+        body: JSON.stringify({ action: 'login', password })
+    });
+
+    const result = await response.json();
+
+    if (result.status !== 'success') {
+        throw new Error(result.message || 'Login gagal.');
+    }
+
+    return true;
+}
+
 
         function logoutIpsrs() {
             ipsrsPassword = '';

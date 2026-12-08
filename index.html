@@ -465,7 +465,7 @@
                 if (document.visibilityState === 'visible' && navigator.onLine && !isSyncing) {
                     fetchReportsFromSheet(false);
                 }
-            }, 15000);
+            }, 2000);
 
             // Saat pengguna kembali ke tab atau internet pulih, sinkronkan segera.
             document.addEventListener('visibilitychange', () => {

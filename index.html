@@ -66,6 +66,9 @@
                 <button onclick="fetchReportsFromSheet(true)" id="btn-refresh-data" class="p-2 rounded-xl text-slate-600 hover:text-teal-700 hover:bg-slate-100 border border-slate-200 transition-all" title="Muat ulang data dari database">
                     <i data-lucide="refresh-cw" class="w-4 h-4"></i>
                 </button>
+                <button onclick="toggleIpsrsNotifications()" id="btn-ipsrs-notifications" class="hidden items-center gap-1.5 px-2.5 py-2 rounded-xl text-xs font-semibold text-slate-600 hover:text-blue-700 hover:bg-blue-50 border border-slate-200 transition-all" title="Aktifkan atau nonaktifkan notifikasi suara IPSRS" aria-pressed="false">
+                    <i data-lucide="bell-off" class="w-4 h-4"></i><span class="hidden sm:inline">Suara Mati</span>
+                </button>
 
                 <div class="flex items-center gap-1.5 bg-slate-100 p-1 rounded-xl border border-slate-200">
                     <button id="btn-role-ruangan" onclick="switchRole('ruangan')" class="flex items-center gap-2 px-3 py-1.5 rounded-lg text-sm font-medium transition-all bg-white text-teal-700 shadow-sm">
@@ -440,6 +443,10 @@
         let ipsrsPassword = ''; // hanya disimpan di memori halaman, tidak di localStorage
         let reports = [];
         let isSyncing = false;
+        let knownReportIds = null;
+        let pendingNewReports = [];
+        let ipsrsSoundEnabled = false;
+        let notificationAudioContext = null;
 
         document.addEventListener('DOMContentLoaded', async () => {
             lucide.createIcons();
@@ -470,6 +477,80 @@
                 if (!isSyncing) fetchReportsFromSheet(false);
             });
         });
+
+        async function toggleIpsrsNotifications() {
+            ipsrsSoundEnabled = !ipsrsSoundEnabled;
+            const button = document.getElementById('btn-ipsrs-notifications');
+            if (ipsrsSoundEnabled) {
+                try {
+                    const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+                    if (AudioContextClass) {
+                        notificationAudioContext = notificationAudioContext || new AudioContextClass();
+                        if (notificationAudioContext.state === 'suspended') await notificationAudioContext.resume();
+                    }
+                    if ('Notification' in window && Notification.permission === 'default') {
+                        await Notification.requestPermission();
+                    }
+                    button.innerHTML = '<i data-lucide="bell-ring" class="w-4 h-4"></i><span class="hidden sm:inline">Suara Aktif</span>';
+                    button.classList.remove('text-slate-600');
+                    button.classList.add('text-blue-700','bg-blue-50','border-blue-200');
+                    button.setAttribute('aria-pressed', 'true');
+                    lucide.createIcons();
+                    playIpsrsNotificationSound();
+                    showToast('Notifikasi IPSRS aktif. Laporan baru akan diberi suara.');
+                } catch (error) {
+                    ipsrsSoundEnabled = false;
+                    showToast('Browser belum mengizinkan suara. Coba aktifkan kembali.');
+                }
+            } else {
+                button.innerHTML = '<i data-lucide="bell-off" class="w-4 h-4"></i><span class="hidden sm:inline">Suara Mati</span>';
+                button.classList.remove('text-blue-700','bg-blue-50','border-blue-200');
+                button.classList.add('text-slate-600');
+                button.setAttribute('aria-pressed', 'false');
+                lucide.createIcons();
+                showToast('Notifikasi suara IPSRS dinonaktifkan.');
+            }
+        }
+
+        function playIpsrsNotificationSound() {
+            if (!ipsrsSoundEnabled || !notificationAudioContext) return;
+            if (notificationAudioContext.state === 'suspended') return;
+            const now = notificationAudioContext.currentTime;
+            [0, 0.22].forEach((offset, index) => {
+                const oscillator = notificationAudioContext.createOscillator();
+                const gain = notificationAudioContext.createGain();
+                oscillator.type = 'sine';
+                oscillator.frequency.value = index === 0 ? 880 : 1175;
+                gain.gain.setValueAtTime(0.0001, now + offset);
+                gain.gain.exponentialRampToValueAtTime(0.18, now + offset + 0.025);
+                gain.gain.exponentialRampToValueAtTime(0.0001, now + offset + 0.18);
+                oscillator.connect(gain);
+                gain.connect(notificationAudioContext.destination);
+                oscillator.start(now + offset);
+                oscillator.stop(now + offset + 0.19);
+            });
+        }
+
+        function notifyIpsrsNewReports() {
+            if (currentRole !== 'ipsrs' || !pendingNewReports.length) return;
+            const newItems = pendingNewReports.splice(0, pendingNewReports.length);
+            playIpsrsNotificationSound();
+            const first = newItems[0];
+            const message = newItems.length === 1
+                ? `Laporan baru dari ${first.ruangan}: ${first.namaAset}`
+                : `Ada ${newItems.length} laporan baru masuk dari ruangan.`;
+            showToast(message);
+            if ('Notification' in window && Notification.permission === 'granted') {
+                try {
+                    const notice = new Notification('SIM-IPSRS: Laporan Baru', {
+                        body: message,
+                        tag: 'sim-ipsrs-laporan-baru',
+                        renotify: true
+                    });
+                    notice.onclick = () => { window.focus(); notice.close(); };
+                } catch (error) { console.warn('Notifikasi browser tidak dapat ditampilkan:', error); }
+            }
+        }
 
         function updateDbBadgeUI(state) {
             const btn = document.getElementById('btn-db-status');
@@ -505,7 +586,19 @@
                 if (result.status !== 'success' || !Array.isArray(result.data)) {
                     throw new Error(result.message || 'Format data dari backend tidak sesuai');
                 }
-                reports = result.data.map(normalizeReport).sort((a,b) => parseDateForSort(b.createdAt || b.tanggalLapor) - parseDateForSort(a.createdAt || a.tanggalLapor));
+                const incomingReports = result.data.map(normalizeReport);
+                const incomingIds = new Set(incomingReports.map(r => String(r.id)));
+                if (knownReportIds !== null) {
+                    const newlyAdded = incomingReports.filter(r => !knownReportIds.has(String(r.id)));
+                    if (newlyAdded.length) {
+                        newlyAdded.forEach(r => {
+                            if (!pendingNewReports.some(p => String(p.id) === String(r.id))) pendingNewReports.push(r);
+                        });
+                        if (currentRole === 'ipsrs') notifyIpsrsNewReports();
+                    }
+                }
+                knownReportIds = incomingIds;
+                reports = incomingReports.sort((a,b) => parseDateForSort(b.createdAt || b.tanggalLapor) - parseDateForSort(a.createdAt || a.tanggalLapor));
                 updateDbBadgeUI('online');
                 renderReports();
                 if (showNotification) showToast('Data berhasil dimuat dari Google Sheets.');
@@ -659,6 +752,7 @@
                 desc.innerHTML = 'Anda menggunakan akses <strong>Admin Ruangan</strong>. Buat laporan dan konfirmasi hasil pekerjaan setelah diperiksa.';
                 roomBox.classList.remove('hidden');
                 btnLapor.classList.remove('hidden');
+                document.getElementById('btn-ipsrs-notifications').classList.add('hidden');
             } else {
                 btnIpsrs.className = 'flex items-center gap-2 px-3 py-1.5 rounded-lg text-sm font-medium transition-all bg-white text-blue-700 shadow-sm';
                 btnRuangan.className = 'flex items-center gap-2 px-3 py-1.5 rounded-lg text-sm font-medium transition-all text-slate-600 hover:text-slate-900';
@@ -667,6 +761,9 @@
                 desc.innerHTML = 'Area <strong>IPSRS aktif</strong>. Anda dapat mengisi analisa, tindakan, sparepart, memperbarui status, dan menghapus laporan.';
                 roomBox.classList.add('hidden');
                 btnLapor.classList.add('hidden');
+                document.getElementById('btn-ipsrs-notifications').classList.remove('hidden');
+                document.getElementById('btn-ipsrs-notifications').classList.add('flex');
+                if (pendingNewReports.length) notifyIpsrsNewReports();
             }
             renderReports();
         }

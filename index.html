@@ -451,6 +451,24 @@
                 return;
             }
             await fetchReportsFromSheet(false);
+
+            // Sinkronisasi otomatis: ambil data terbaru setiap 15 detik.
+            // Hanya berjalan saat tab aktif dan perangkat sedang online.
+            setInterval(() => {
+                if (document.visibilityState === 'visible' && navigator.onLine && !isSyncing) {
+                    fetchReportsFromSheet(false);
+                }
+            }, 15000);
+
+            // Saat pengguna kembali ke tab atau internet pulih, sinkronkan segera.
+            document.addEventListener('visibilitychange', () => {
+                if (document.visibilityState === 'visible' && navigator.onLine && !isSyncing) {
+                    fetchReportsFromSheet(false);
+                }
+            });
+            window.addEventListener('online', () => {
+                if (!isSyncing) fetchReportsFromSheet(false);
+            });
         });
 
         function updateDbBadgeUI(state) {
@@ -608,23 +626,16 @@
             }
         }
 
-     
-async function verifyIpsrsPassword(password) {
-    const response = await fetch(API_URL, {
-        method: 'POST',
-        headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-        body: JSON.stringify({ action: 'login', password })
-    });
-
-    const result = await response.json();
-
-    if (result.status !== 'success') {
-        throw new Error(result.message || 'Login gagal.');
-    }
-
-    return true;
-}
-
+        async function verifyIpsrsPassword(password) {
+            const response = await fetch(API_URL, {
+                method: 'POST',
+                headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+                body: JSON.stringify({ action: 'login', password })
+            });
+            const result = await response.json();
+            if (result.status !== 'success') return false;
+            return true;
+        }
 
         function logoutIpsrs() {
             ipsrsPassword = '';

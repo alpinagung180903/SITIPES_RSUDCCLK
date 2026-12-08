@@ -55,15 +55,15 @@
 
             <!-- Role Switcher (Simulasi 2 User: Admin Ruangan vs Pekerja IPSRS) -->
             <div class="flex items-center gap-2 sm:gap-3">
-                <!-- Indikator & Tombol Koneksi Google Sheets -->
-                <button onclick="openModalConfig()" id="btn-db-status" class="flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-semibold border transition-all bg-amber-50 text-amber-700 border-amber-200 hover:bg-amber-100" title="Atur Koneksi Google Sheets">
-                    <span id="db-dot" class="w-2 h-2 rounded-full bg-amber-500 animate-pulse"></span>
-                    <span id="db-text" class="hidden md:inline">Mode Lokal (Klik Hubungkan Sheet)</span>
-                    <span id="db-text-mobile" class="md:hidden">Sheet</span>
-                </button>
+                <!-- Status database (konfigurasi koneksi berada di kode backend, bukan di tampilan) -->
+                <div id="btn-db-status" class="flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-semibold border bg-slate-50 text-slate-600 border-slate-200" title="Status database">
+                    <span id="db-dot" class="w-2 h-2 rounded-full bg-slate-400"></span>
+                    <span id="db-text" class="hidden md:inline">Memeriksa database...</span>
+                    <span id="db-text-mobile" class="md:hidden">DB</span>
+                </div>
 
-                <!-- Tombol Refresh Data Manual -->
-                <button onclick="fetchReportsFromSheet(true)" id="btn-refresh-data" class="hidden p-2 rounded-xl text-slate-600 hover:text-teal-700 hover:bg-slate-100 border border-slate-200 transition-all" title="Sinkronkan Data dari Google Sheet">
+                <!-- Tombol Refresh Data -->
+                <button onclick="fetchReportsFromSheet(true)" id="btn-refresh-data" class="p-2 rounded-xl text-slate-600 hover:text-teal-700 hover:bg-slate-100 border border-slate-200 transition-all" title="Muat ulang data dari database">
                     <i data-lucide="refresh-cw" class="w-4 h-4"></i>
                 </button>
 
@@ -363,58 +363,6 @@
         </div>
     </div>
 
-    <!-- MODAL 4: Pengaturan Koneksi Google Sheets / AppSheet -->
-    <div id="modal-config" class="fixed inset-0 bg-slate-900/50 backdrop-blur-sm z-50 hidden items-center justify-center p-4 no-print">
-        <div class="bg-white rounded-2xl max-w-xl w-full shadow-xl border border-slate-200 overflow-hidden max-h-[90vh] flex flex-col">
-            <div class="px-6 py-4 bg-slate-50 border-b border-slate-200 flex items-center justify-between shrink-0">
-                <h3 class="font-bold text-slate-800 flex items-center gap-2">
-                    <i data-lucide="database" class="w-5 h-5 text-emerald-600"></i>
-                    Koneksi Database Google Sheets & AppSheet
-                </h3>
-                <button onclick="closeModal('modal-config')" class="text-slate-400 hover:text-slate-600 p-1 rounded-lg">
-                    <i data-lucide="x" class="w-5 h-5"></i>
-                </button>
-            </div>
-            <div class="p-6 space-y-4 overflow-y-auto text-sm">
-                <div class="bg-emerald-50 border border-emerald-200 rounded-xl p-3.5 text-emerald-900 space-y-1">
-                    <p class="font-semibold flex items-center gap-1.5">
-                        <i data-lucide="sparkles" class="w-4 h-4 text-emerald-600"></i>
-                        Integrasi 2 Arah (Web App + Google Sheets + AppSheet)
-                    </p>
-                    <p class="text-xs text-emerald-800 leading-relaxed">
-                        Data yang diinput di web ini akan otomatis masuk ke Google Sheet Anda (dan langsung terbaca di AppSheet jika Sheet tersebut dihubungkan ke AppSheet), begitu juga sebaliknya!
-                    </p>
-                </div>
-
-                <div>
-                    <label class="block text-sm font-semibold text-slate-700 mb-1">URL Web App Google Apps Script</label>
-                    <input type="url" id="input-gas-url" placeholder="https://script.google.com/macros/s/AKfycb.../exec" class="w-full border border-slate-300 rounded-xl px-3.5 py-2.5 text-xs font-mono focus:outline-none focus:ring-2 focus:ring-emerald-500">
-                    <p class="text-xs text-slate-500 mt-1">Kosongkan jika ingin kembali menggunakan Mode Simulasi Lokal.</p>
-                </div>
-
-                <div class="border-t border-slate-200 pt-3 space-y-2">
-                    <p class="font-semibold text-slate-800 text-xs uppercase tracking-wider">Langkah Singkat Pemasangan:</p>
-                    <ol class="list-decimal list-inside text-xs text-slate-600 space-y-1.5 leading-relaxed">
-                        <li>Buka <strong>Google Drive</strong> &rarr; Buat <strong>Google Spreadsheet</strong> baru.</li>
-                        <li>Klik menu <strong>Ekstensi (Extensions)</strong> &rarr; <strong>Apps Script</strong>.</li>
-                        <li>Hapus kode lama, lalu salin-tempel kode dari file <code>Code.gs</code> yang sudah disiapkan.</li>
-                        <li>Klik <strong>Terapkan (Deploy)</strong> &rarr; <strong>Deployment baru</strong> &rarr; Jenis: <strong>Aplikasi Web</strong>.</li>
-                        <li>Setel <em>Yang memiliki akses</em> menjadi <strong>Siapa saja (Anyone)</strong> &rarr; Klik <strong>Terapkan</strong>.</li>
-                        <li>Salin <strong>URL Aplikasi Web</strong> yang muncul, tempel di kolom atas, lalu klik Simpan.</li>
-                    </ol>
-                </div>
-
-                <div class="pt-2 flex justify-between items-center gap-2 border-t border-slate-100">
-                    <button type="button" onclick="resetGasUrl()" class="px-3 py-2 rounded-xl text-xs font-medium text-rose-600 hover:bg-rose-50">Putuskan Koneksi</button>
-                    <div class="flex gap-2">
-                        <button type="button" onclick="closeModal('modal-config')" class="px-4 py-2 rounded-xl text-sm font-medium text-slate-600 hover:bg-slate-100">Batal</button>
-                        <button type="button" onclick="saveGasUrl()" class="px-5 py-2 rounded-xl text-sm font-medium bg-emerald-600 hover:bg-emerald-700 text-white shadow-sm">Simpan & Hubungkan</button>
-                    </div>
-                </div>
-            </div>
-        </div>
-    </div>
-
     <!-- Toast Notification (Pengganti alert) -->
     <div id="toast" class="fixed bottom-5 right-5 bg-slate-900 text-white px-4 py-3 rounded-xl shadow-lg text-sm font-medium flex items-center gap-2.5 transform translate-y-20 opacity-0 transition-all duration-300 z-50 no-print">
         <i data-lucide="check-circle-2" class="w-5 h-5 text-teal-400"></i>
@@ -423,185 +371,135 @@
 
     <!-- Logic JavaScript -->
     <script>
-        // State Aplikasi & Konfigurasi Google Apps Script URL
-        let currentRole = 'ruangan'; // 'ruangan' atau 'ipsrs'
-        let gasWebAppUrl = localStorage.getItem('sim_ipsrs_gas_url') || '';
+        // ================================================================
+        // KONFIGURASI BACKEND
+        // Tempel URL Web App Google Apps Script di bawah satu kali.
+        // URL tidak ditampilkan di antarmuka, tetapi tetap dapat dilihat
+        // oleh orang yang memeriksa source JavaScript website.
+        // ================================================================
+        const API_URL = 'ISI_URL_WEB_APP_GOOGLE_APPS_SCRIPT_DI_SINI';
+        let currentRole = 'ruangan';
+        let reports = [];
         let isSyncing = false;
 
-        // Data Awal Default (Digunakan jika belum terhubung ke Google Sheets)
-        const defaultReports = [
-            {
-                id: 'LAP-2026-001',
-                tanggalLapor: '08 Des 2026, 08:15',
-                tanggalSelesai: '08 Des 2026, 10:30',
-                pelapor: 'Ns. Rina Marlina, S.Kep',
-                ruangan: 'IGD (Instalasi Gawat Darurat)',
-                kategori: 'Alat Medis',
-                namaAset: 'Patient Monitor Mindray',
-                keluhan: 'Layar berkedip-kedip dan kabel sensor SpO2 tidak terbaca.',
-                teknisi: 'Andi Wijaya, A.Md.TEM',
-                analisa: 'Konektor kabel SpO2 longgar dan kabel utama putus di bagian dalam.',
-                butuhSparepart: 'Ya, Diganti',
-                detailSparepart: '1 unit Kabel Sensor SpO2 Dewasa',
-                status: 'Approved'
-            },
-            {
-                id: 'LAP-2026-002',
-                tanggalLapor: '08 Des 2026, 09:40',
-                tanggalSelesai: '08 Des 2026, 11:45',
-                pelapor: 'dr. Hendra Kusuma',
-                ruangan: 'IGD (Instalasi Gawat Darurat)',
-                kategori: 'Bangunan / Sarana',
-                namaAset: 'Pintu Kaca Otomatis Ruang Triase',
-                keluhan: 'Pintu macet saat terbuka setengah dan mengeluarkan bunyi berdecit.',
-                teknisi: 'Dedi Kurniawan, ST',
-                analisa: 'Roda rel atas aus dan motor penggerak kotor tertutup debu.',
-                butuhSparepart: 'Tidak Ada',
-                detailSparepart: '-',
-                status: 'Sudah Selesai'
-            },
-            {
-                id: 'LAP-2026-003',
-                tanggalLapor: '08 Des 2026, 10:10',
-                tanggalSelesai: '-',
-                pelapor: 'Siti Nurhaliza, A.Md.Keb',
-                ruangan: 'Poli Anak',
-                kategori: 'Alat Non-Medis / Elektronik',
-                namaAset: 'AC Split Daikin 1.5 PK',
-                keluhan: 'AC tidak dingin dan meneteskan air ke lantai ruang tunggu.',
-                teknisi: 'Budi Santoso',
-                analisa: 'Saluran pembuangan tersumbat lumut dan kapasitor kompresor lemah.',
-                butuhSparepart: 'Ya, Diganti',
-                detailSparepart: '1 buah Kapasitor 30 uF (Menunggu pembelian bagian logistik)',
-                status: 'Menunggu Sparepart'
-            },
-            {
-                id: 'LAP-2026-004',
-                tanggalLapor: '08 Des 2026, 11:20',
-                tanggalSelesai: '-',
-                pelapor: 'Ahmad Fauzi, S.Kep',
-                ruangan: 'Ruang Rawat Inap Mawar',
-                kategori: 'Alat Medis',
-                namaAset: 'Infusion Pump Terumo',
-                keluhan: 'Muncul kode error E04 saat dinyalakan.',
-                teknisi: '-',
-                analisa: '-',
-                butuhSparepart: 'Tidak Ada',
-                detailSparepart: '-',
-                status: 'Menunggu Respon'
-            }
-        ];
-
-        let reports = [...defaultReports];
-
-        // Inisialisasi saat halaman dimuat
-        document.addEventListener('DOMContentLoaded', () => {
+        document.addEventListener('DOMContentLoaded', async () => {
             lucide.createIcons();
-            updateDbBadgeUI();
-            if (gasWebAppUrl) {
-                fetchReportsFromSheet(false);
-            } else {
+            updateDbBadgeUI('loading');
+            if (!API_URL || API_URL.includes('ISI_URL_')) {
+                updateDbBadgeUI('offline');
                 renderReports();
-            }
-        });
-
-        // --- FUNGSI INTEGRASI GOOGLE SHEETS (APPS SCRIPT API) ---
-        function updateDbBadgeUI() {
-            const btn = document.getElementById('btn-db-status');
-            const dot = document.getElementById('db-dot');
-            const text = document.getElementById('db-text');
-            const textMobile = document.getElementById('db-text-mobile');
-            const btnRefresh = document.getElementById('btn-refresh-data');
-
-            if (gasWebAppUrl) {
-                btn.className = 'flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-semibold border transition-all bg-emerald-50 text-emerald-700 border-emerald-200 hover:bg-emerald-100';
-                dot.className = 'w-2 h-2 rounded-full bg-emerald-500';
-                text.textContent = 'Terhubung Google Sheet';
-                textMobile.textContent = 'Online';
-                btnRefresh.classList.remove('hidden');
-            } else {
-                btn.className = 'flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-semibold border transition-all bg-amber-50 text-amber-700 border-amber-200 hover:bg-amber-100';
-                dot.className = 'w-2 h-2 rounded-full bg-amber-500 animate-pulse';
-                text.textContent = 'Mode Lokal (Hubungkan Sheet)';
-                textMobile.textContent = 'Lokal';
-                btnRefresh.classList.add('hidden');
-            }
-        }
-
-        function openModalConfig() {
-            document.getElementById('input-gas-url').value = gasWebAppUrl;
-            document.getElementById('modal-config').classList.remove('hidden');
-            document.getElementById('modal-config').classList.add('flex');
-        }
-
-        function saveGasUrl() {
-            const url = document.getElementById('input-gas-url').value.trim();
-            if (url && !url.startsWith('https://script.google.com/')) {
-                showToast('URL tidak valid! Harus diawali https://script.google.com/');
+                showToast('URL backend belum dipasang di konfigurasi JavaScript.');
                 return;
             }
-            gasWebAppUrl = url;
-            localStorage.setItem('sim_ipsrs_gas_url', gasWebAppUrl);
-            updateDbBadgeUI();
-            closeModal('modal-config');
+            await fetchReportsFromSheet(false);
+        });
 
-            if (gasWebAppUrl) {
-                fetchReportsFromSheet(true);
-            } else {
-                reports = [...defaultReports];
-                renderReports();
-                showToast('Beralih ke Mode Simulasi Lokal.');
-            }
+        function updateDbBadgeUI(state) {
+            const btn = document.getElementById('btn-db-status');
+            const dot = document.getElementById('db-dot');
+            const label = document.getElementById('db-text');
+            const mobile = document.getElementById('db-text-mobile');
+            if (!btn || !dot || !label || !mobile) return;
+            const styles = {
+                loading: ['bg-amber-50 text-amber-700 border-amber-200','bg-amber-500 animate-pulse','Menghubungkan database...','Sync'],
+                online: ['bg-emerald-50 text-emerald-700 border-emerald-200','bg-emerald-500','Database terhubung','Online'],
+                offline: ['bg-rose-50 text-rose-700 border-rose-200','bg-rose-500','Database belum terhubung','Offline']
+            }[state] || ['bg-slate-50 text-slate-600 border-slate-200','bg-slate-400','Status database','DB'];
+            btn.className = `flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-semibold border ${styles[0]}`;
+            dot.className = `w-2 h-2 rounded-full ${styles[1]}`;
+            label.textContent = styles[2];
+            mobile.textContent = styles[3];
         }
 
-        function resetGasUrl() {
-            document.getElementById('input-gas-url').value = '';
-            saveGasUrl();
-        }
-
-        // Ambil Semua Data dari Google Sheet
         async function fetchReportsFromSheet(showNotification = false) {
-            if (!gasWebAppUrl) return;
+            if (!API_URL || API_URL.includes('ISI_URL_')) {
+                updateDbBadgeUI('offline');
+                return false;
+            }
+            if (isSyncing) return false;
+            isSyncing = true;
+            updateDbBadgeUI('loading');
             const refreshIcon = document.querySelector('#btn-refresh-data i');
             if (refreshIcon) refreshIcon.classList.add('animate-spin');
-
             try {
-                const response = await fetch(`${gasWebAppUrl}?action=read`);
+                const response = await fetch(`${API_URL}?action=read`, { method: 'GET', cache: 'no-store' });
+                if (!response.ok) throw new Error(`HTTP ${response.status}`);
                 const result = await response.json();
-                if (result.status === 'success') {
-                    // Urutkan terbaru di atas
-                    reports = result.data.reverse();
-                    renderReports();
-                    if (showNotification) showToast('Data berhasil disinkronkan dari Google Sheet!');
-                } else {
-                    showToast('Gagal membaca data Sheet: ' + (result.message || 'Error'));
+                if (result.status !== 'success' || !Array.isArray(result.data)) {
+                    throw new Error(result.message || 'Format data dari backend tidak sesuai');
                 }
+                reports = result.data.map(normalizeReport).sort((a,b) => parseDateForSort(b.createdAt || b.tanggalLapor) - parseDateForSort(a.createdAt || a.tanggalLapor));
+                updateDbBadgeUI('online');
+                renderReports();
+                if (showNotification) showToast('Data berhasil dimuat dari Google Sheets.');
+                return true;
             } catch (error) {
-                console.error('Error fetch Google Sheet:', error);
-                showToast('Gagal terhubung ke Google Sheet. Pastikan akses deployment "Anyone".');
+                console.error('Gagal membaca backend:', error);
+                updateDbBadgeUI('offline');
+                showToast('Gagal mengambil data database: ' + error.message);
+                return false;
             } finally {
+                isSyncing = false;
                 if (refreshIcon) refreshIcon.classList.remove('animate-spin');
             }
         }
 
-        // Kirim Perubahan (Create / Update) ke Google Sheet
         async function syncToGoogleSheet(action, payload) {
-            if (!gasWebAppUrl) return true; // Jika mode lokal, langsung anggap sukses
-
-            try {
-                // Menggunakan text/plain agar terhindar dari CORS preflight OPTIONS di Google Apps Script
-                const response = await fetch(gasWebAppUrl, {
-                    method: 'POST',
-                    headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-                    body: JSON.stringify({ action: action, data: payload })
-                });
-                const result = await response.json();
-                return result.status === 'success';
-            } catch (error) {
-                console.error('Error post Google Sheet:', error);
-                showToast('Gagal menyimpan ke Google Sheet! Periksa koneksi internet.');
+            if (!API_URL || API_URL.includes('ISI_URL_')) {
+                showToast('Backend belum dikonfigurasi. Data tidak disimpan.');
                 return false;
             }
+            try {
+                // text/plain menghindari preflight OPTIONS pada request Apps Script.
+                const response = await fetch(API_URL, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+                    body: JSON.stringify({ action, data: payload })
+                });
+                if (!response.ok) throw new Error(`HTTP ${response.status}`);
+                const result = await response.json();
+                if (result.status !== 'success') throw new Error(result.message || 'Operasi database gagal');
+                updateDbBadgeUI('online');
+                return true;
+            } catch (error) {
+                console.error('Gagal menyimpan ke backend:', error);
+                updateDbBadgeUI('offline');
+                showToast('Gagal menyimpan ke database: ' + error.message);
+                return false;
+            }
+        }
+
+        function normalizeReport(r) {
+            return {
+                id: String(r.id || ''),
+                tanggalLapor: String(r.tanggalLapor || ''),
+                tanggalSelesai: String(r.tanggalSelesai || '-'),
+                pelapor: String(r.pelapor || '-'),
+                ruangan: String(r.ruangan || '-'),
+                kategori: String(r.kategori || '-'),
+                namaAset: String(r.namaAset || '-'),
+                keluhan: String(r.keluhan || '-'),
+                teknisi: String(r.teknisi || '-'),
+                analisa: String(r.analisa || '-'),
+                butuhSparepart: String(r.butuhSparepart || 'Tidak Ada'),
+                detailSparepart: String(r.detailSparepart || '-'),
+                status: String(r.status || 'Menunggu Respon'),
+                createdAt: String(r.createdAt || '')
+            };
+        }
+
+        function parseDateForSort(value) {
+            if (!value) return 0;
+            const d = new Date(value);
+            if (!Number.isNaN(d.getTime())) return d.getTime();
+            const m = String(value).match(/(\d{1,2})\s+(Jan|Feb|Mar|Apr|Mei|Jun|Jul|Agt|Sep|Okt|Nov|Des)\s+(\d{4}),?\s*(\d{1,2}):(\d{2})/i);
+            if (!m) return 0;
+            const months = {jan:0,feb:1,mar:2,apr:3,mei:4,jun:5,jul:6,agt:7,sep:8,okt:9,nov:10,des:11};
+            return new Date(Number(m[3]), months[m[2].toLowerCase()], Number(m[1]), Number(m[4]), Number(m[5])).getTime();
+        }
+
+        function escapeHTML(value) {
+            return String(value ?? '').replace(/[&<>"']/g, ch => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]));
         }
 
         // --- SWITCH ROLE (ADMIN RUANGAN VS PEKERJA IPSRS) ---
@@ -674,23 +572,27 @@
                 let actionButtons = '';
                 if (currentRole === 'ipsrs') {
                     actionButtons += `
-                        <button onclick="openModalIpsrs('${item.id}')" class="flex-1 flex items-center justify-center gap-1.5 bg-blue-600 hover:bg-blue-700 text-white text-xs font-semibold px-3 py-2 rounded-xl transition-all">
+                        <button onclick="openModalIpsrs('${escapeHTML(item.id)}')" class="flex-1 flex items-center justify-center gap-1.5 bg-blue-600 hover:bg-blue-700 text-white text-xs font-semibold px-3 py-2 rounded-xl transition-all">
                             <i data-lucide="wrench" class="w-3.5 h-3.5"></i>
                             <span>Analisa & Update Status</span>
                         </button>
                     `;
                     if (item.status === 'Approved') {
                         actionButtons += `
-                            <button onclick="openPrintModal('${item.id}')" class="flex items-center justify-center gap-1.5 bg-teal-600 hover:bg-teal-700 text-white text-xs font-semibold px-3 py-2 rounded-xl transition-all shadow-sm">
+                            <button onclick="openPrintModal('${escapeHTML(item.id)}')" class="flex items-center justify-center gap-1.5 bg-teal-600 hover:bg-teal-700 text-white text-xs font-semibold px-3 py-2 rounded-xl transition-all shadow-sm">
                                 <i data-lucide="printer" class="w-3.5 h-3.5"></i>
                                 <span>Cetak Berita Acara</span>
                             </button>
                         `;
                     }
+                    actionButtons += `
+                        <button onclick="deleteLaporan('${escapeHTML(item.id)}')" class="flex items-center justify-center gap-1.5 bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 text-xs font-semibold px-3 py-2 rounded-xl transition-all" title="Hapus laporan">
+                            <i data-lucide="trash-2" class="w-3.5 h-3.5"></i><span>Hapus</span>
+                        </button>`;
                 } else {
                     if (item.status === 'Sudah Selesai') {
                         actionButtons += `
-                            <button onclick="approveLaporan('${item.id}')" class="w-full flex items-center justify-center gap-1.5 bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold px-3 py-2.5 rounded-xl transition-all shadow-sm">
+                            <button onclick="approveLaporan('${escapeHTML(item.id)}')" class="w-full flex items-center justify-center gap-1.5 bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold px-3 py-2.5 rounded-xl transition-all shadow-sm">
                                 <i data-lucide="check-circle" class="w-4 h-4"></i>
                                 <span>Approve Selesai Dikerjakan</span>
                             </button>
@@ -699,7 +601,7 @@
                         actionButtons += `
                             <div class="w-full flex items-center justify-between bg-emerald-50 border border-emerald-200 text-emerald-800 text-xs font-medium px-3 py-2 rounded-xl">
                                 <span class="flex items-center gap-1.5"><i data-lucide="badge-check" class="w-4 h-4 text-emerald-600"></i> Telah Di-Approve Ruangan</span>
-                                <button onclick="openPrintModal('${item.id}')" class="text-teal-700 hover:underline font-semibold flex items-center gap-1">
+                                <button onclick="openPrintModal('${escapeHTML(item.id)}')" class="text-teal-700 hover:underline font-semibold flex items-center gap-1">
                                     <i data-lucide="eye" class="w-3.5 h-3.5"></i> Lihat BA
                                 </button>
                             </div>
@@ -714,45 +616,45 @@
                             <div class="flex items-start justify-between gap-2">
                                 <div>
                                     <div class="flex items-center gap-2">
-                                        <span class="text-xs font-mono font-bold text-slate-500">${item.id}</span>
+                                        <span class="text-xs font-mono font-bold text-slate-500">${escapeHTML(item.id)}</span>
                                         <span class="text-slate-300">•</span>
-                                        <span class="text-xs text-slate-500">${item.tanggalLapor}</span>
+                                        <span class="text-xs text-slate-500">${escapeHTML(item.tanggalLapor)}</span>
                                     </div>
                                     <h4 class="font-bold text-slate-900 text-base mt-1 flex items-center gap-1.5">
                                         <i data-lucide="${categoryIcon}" class="w-4 h-4 text-teal-600 shrink-0"></i>
-                                        <span>${item.namaAset}</span>
+                                        <span>${escapeHTML(item.namaAset)}</span>
                                     </h4>
                                 </div>
                                 <span class="px-2.5 py-1 rounded-full text-xs font-semibold border shrink-0 ${badgeStyle}">
-                                    ${item.status}
+                                    ${escapeHTML(item.status)}
                                 </span>
                             </div>
 
                             <!-- Info Ruangan & Pelapor -->
                             <div class="flex flex-wrap items-center gap-x-4 gap-y-1 text-xs text-slate-600 bg-slate-50 px-3 py-2 rounded-xl border border-slate-100">
                                 <span class="flex items-center gap-1 font-medium text-slate-800">
-                                    <i data-lucide="map-pin" class="w-3.5 h-3.5 text-slate-400"></i> ${item.ruangan}
+                                    <i data-lucide="map-pin" class="w-3.5 h-3.5 text-slate-400"></i> ${escapeHTML(item.ruangan)}
                                 </span>
                                 <span class="flex items-center gap-1">
-                                    <i data-lucide="user" class="w-3.5 h-3.5 text-slate-400"></i> Pelapor: ${item.pelapor}
+                                    <i data-lucide="user" class="w-3.5 h-3.5 text-slate-400"></i> Pelapor: ${escapeHTML(item.pelapor)}
                                 </span>
                             </div>
 
                             <!-- Keluhan Awal -->
                             <div class="text-xs">
                                 <span class="font-semibold text-slate-700">Keluhan:</span>
-                                <p class="text-slate-600 mt-0.5">${item.keluhan}</p>
+                                <p class="text-slate-600 mt-0.5">${escapeHTML(item.keluhan)}</p>
                             </div>
 
                             <!-- Hasil Analisa IPSRS -->
                             <div class="border-t border-slate-100 pt-3 text-xs space-y-1.5">
                                 <div class="flex justify-between">
                                     <span class="text-slate-500">Teknisi IPSRS:</span>
-                                    <span class="font-semibold text-slate-800">${item.teknisi}</span>
+                                    <span class="font-semibold text-slate-800">${escapeHTML(item.teknisi)}</span>
                                 </div>
                                 <div>
                                     <span class="text-slate-500">Analisa Kerusakan:</span>
-                                    <p class="text-slate-700 font-medium mt-0.5">${item.analisa}</p>
+                                    <p class="text-slate-700 font-medium mt-0.5">${escapeHTML(item.analisa)}</p>
                                 </div>
                                 <div class="flex items-start justify-between gap-2 pt-1">
                                     <span class="text-slate-500 shrink-0">Sparepart:</span>
@@ -820,11 +722,33 @@
         }
 
         async function submitLaporanBaru(e) {
-// ... existing code ... -->
-            if (isSaved) {
-                reports[idx] = updatedReport;
+            e.preventDefault();
+            const button = document.getElementById('btn-submit-lapor');
+            if (button.disabled) return;
+            button.disabled = true;
+            const now = new Date();
+            const report = normalizeReport({
+                id: `LAP-${now.getFullYear()}-${String(now.getTime()).slice(-6)}`,
+                tanggalLapor: getFormattedDate(),
+                tanggalSelesai: '-',
+                pelapor: document.getElementById('input-pelapor').value.trim(),
+                ruangan: document.getElementById('input-ruangan').value.trim(),
+                kategori: document.getElementById('input-kategori').value,
+                namaAset: document.getElementById('input-nama-aset').value.trim(),
+                keluhan: document.getElementById('input-keluhan').value.trim(),
+                teknisi: '-', analisa: '-', butuhSparepart: 'Tidak Ada',
+                detailSparepart: '-', status: 'Menunggu Respon', createdAt: now.toISOString()
+            });
+            try {
+                const saved = await syncToGoogleSheet('create', report);
+                if (!saved) return;
+                reports.unshift(report);
                 renderReports();
-                showToast('Laporan telah di-Approve! IPSRS kini dapat mencetak Berita Acara.');
+                document.getElementById('form-lapor').reset();
+                closeModal('modal-lapor');
+                showToast(`Laporan ${report.id} berhasil disimpan.`);
+            } finally {
+                button.disabled = false;
             }
         }
 
@@ -866,6 +790,54 @@
             toggleSparepartInput();
             document.getElementById('modal-ipsrs').classList.remove('hidden');
             document.getElementById('modal-ipsrs').classList.add('flex');
+        }
+
+        async function submitTindakLanjut(e) {
+            e.preventDefault();
+            const id = document.getElementById('edit-id').value;
+            const idx = reports.findIndex(r => r.id === id);
+            if (idx < 0) return showToast('Laporan tidak ditemukan.');
+            const old = reports[idx];
+            const status = document.getElementById('ipsrs-status').value;
+            const updated = normalizeReport({
+                ...old,
+                teknisi: document.getElementById('ipsrs-teknisi').value.trim(),
+                analisa: document.getElementById('ipsrs-analisa').value.trim(),
+                butuhSparepart: document.getElementById('ipsrs-butuh-sparepart').value,
+                detailSparepart: document.getElementById('ipsrs-butuh-sparepart').value === 'Ya, Diganti'
+                    ? document.getElementById('ipsrs-detail-sparepart').value.trim() : '-',
+                status,
+                tanggalSelesai: status === 'Sudah Selesai' ? getFormattedDate() : (status === 'Approved' ? old.tanggalSelesai : '-')
+            });
+            const saved = await syncToGoogleSheet('update', updated);
+            if (!saved) return;
+            reports[idx] = updated;
+            renderReports();
+            closeModal('modal-ipsrs');
+            showToast('Tindak lanjut IPSRS berhasil diperbarui.');
+        }
+
+        async function approveLaporan(id) {
+            const idx = reports.findIndex(r => r.id === id);
+            if (idx < 0) return showToast('Laporan tidak ditemukan.');
+            if (reports[idx].status !== 'Sudah Selesai') return showToast('Hanya laporan yang sudah selesai yang dapat di-approve.');
+            if (!confirm(`Setujui penyelesaian laporan ${id}?`)) return;
+            const updated = { ...reports[idx], status: 'Approved' };
+            const saved = await syncToGoogleSheet('approve', updated);
+            if (!saved) return;
+            reports[idx] = normalizeReport(updated);
+            renderReports();
+            showToast('Laporan telah di-approve. Berita acara siap dicetak.');
+        }
+
+        async function deleteLaporan(id) {
+            if (currentRole !== 'ipsrs') return showToast('Hanya petugas IPSRS yang dapat menghapus laporan.');
+            if (!confirm(`Hapus permanen laporan ${id}? Tindakan ini tidak dapat dibatalkan.`)) return;
+            const saved = await syncToGoogleSheet('delete', { id });
+            if (!saved) return;
+            reports = reports.filter(r => r.id !== id);
+            renderReports();
+            showToast('Laporan berhasil dihapus.');
         }
 
         function toggleSparepartInput() {

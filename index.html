@@ -114,9 +114,47 @@
             main.max-w-7xl { padding-left: .6rem !important; padding-right: .6rem !important; }
         }
 
+
+        /* --- LAYAR ANTREAN TEKNISI IPSRS (TV / MIRROR) --- */
+        body.queue-display { background:#071426 !important; color:#f8fafc; overflow:auto; }
+        body.queue-display > *:not(#queue-tv-screen):not(script) { display:none !important; }
+        #queue-tv-screen { display:none; min-height:100vh; padding:clamp(12px,1.6vw,24px); background:radial-gradient(circle at top right,#173b5c 0,#0b1b2e 45%,#06101e 100%); color:#f8fafc; overflow:visible; }
+        body.queue-display #queue-tv-screen { display:flex; flex-direction:column; }
+        .queue-tv-columns { display:grid; grid-template-columns:1fr 1fr; gap:clamp(12px,1.5vw,24px); min-height:0; }
+        .queue-tv-lane { display:flex; flex-direction:column; min-width:0; min-height:0; border:1px solid rgba(148,190,220,.2); background:rgba(8,24,42,.55); border-radius:22px; padding:clamp(10px,1.2vw,18px); }
+        .queue-tv-lane-title { display:flex; align-items:center; justify-content:space-between; gap:8px; font-size:clamp(16px,1.5vw,24px); font-weight:900; margin-bottom:10px; }
+        .queue-tv-grid { display:flex; min-height:0; min-width:0; }
+        .queue-tv-card { background:rgba(15,35,56,.96); border:1px solid rgba(148,190,220,.22); border-radius:18px; padding:clamp(12px,1.25vw,20px); width:100%; min-width:0; overflow-wrap:anywhere; overflow:visible; box-shadow:0 8px 22px rgba(0,0,0,.15); display:flex; flex-direction:column; gap:clamp(5px,.55vw,8px); }
+        .queue-tv-number { font-size:clamp(30px,2.5vw,44px); line-height:1; font-weight:900; letter-spacing:-.04em; }
+        .queue-tv-room { font-size:clamp(19px,1.7vw,28px); font-weight:800; overflow-wrap:anywhere; line-height:1.2; }
+        .queue-tv-detail { font-size:clamp(14px,1.05vw,17px); line-height:1.35; overflow-wrap:anywhere; white-space:normal; }
+        .queue-tv-card .queue-tv-card-status { font-size:clamp(10px,.8vw,13px); }
+        @media(max-width:700px) { .queue-tv-columns { grid-template-columns:1fr; } .queue-tv-lane { min-height:220px; } }
+
     </style>
 </head>
 <body class="text-slate-800 antialiased min-h-screen flex flex-col">
+
+    <section id="queue-tv-screen" aria-label="Layar antrean teknisi IPSRS">
+      <div class="flex flex-wrap items-center justify-between gap-4 mb-7">
+        <div class="flex items-center gap-4">
+          <div class="w-16 h-16 rounded-2xl bg-cyan-500/15 border border-cyan-300/20 flex items-center justify-center"><i data-lucide="clipboard-list" class="w-9 h-9 text-cyan-300"></i></div>
+          <div><p class="text-cyan-300 uppercase tracking-[.25em] text-xs sm:text-sm font-bold">RSUD Cicalengka</p><h1 class="font-black text-3xl sm:text-5xl tracking-tight">ANTREAN TEKNISI IPSRS</h1><p class="text-slate-300 mt-1 text-sm sm:text-base">Sistem Informasi Pelaporan &amp; Pemeliharaan Sarana Rumah Sakit</p></div>
+        </div>
+        <div class="text-right"><div id="queue-tv-connection" class="inline-flex items-center gap-2 text-sm text-emerald-300"><span class="w-2 h-2 rounded-full bg-emerald-400"></span> Sinkronisasi data</div></div>
+      </div>
+      <div class="grid grid-cols-2 gap-4 mb-6">
+        <div class="rounded-2xl p-4 sm:p-6 bg-amber-400/10 border border-amber-300/25"><div class="text-amber-300 uppercase tracking-wider text-xs sm:text-sm font-bold">Menunggu Respons</div><div id="queue-tv-waiting-count" class="text-4xl sm:text-6xl font-black mt-1">0</div></div>
+        <div class="rounded-2xl p-4 sm:p-6 bg-sky-400/10 border border-sky-300/25"><div class="text-sky-300 uppercase tracking-wider text-xs sm:text-sm font-bold">Sedang Diproses</div><div id="queue-tv-progress-count" class="text-4xl sm:text-6xl font-black mt-1">0</div></div>
+      </div>
+      <div class="flex items-center justify-between gap-3 mb-3"><h2 class="font-bold text-xl sm:text-2xl">Daftar Antrean Aktif</h2><span class="text-xs sm:text-sm text-slate-300">1 laporan ditampilkan per status</span></div>
+      <div id="queue-tv-list" class="queue-tv-columns">
+        <section class="queue-tv-lane"><div class="queue-tv-lane-title text-amber-300"><span>MENUNGGU RESPONS</span></div><div id="queue-tv-waiting-list" class="queue-tv-grid"><div class="col-span-2 text-center text-slate-300 py-10">Mengambil data...</div></div></section>
+        <section class="queue-tv-lane"><div class="queue-tv-lane-title text-sky-300"><span>SEDANG DIPROSES</span></div><div id="queue-tv-progress-list" class="queue-tv-grid"><div class="col-span-2 text-center text-slate-300 py-10">Mengambil data...</div></div></section>
+      </div>
+      <div class="mt-6 pt-4 border-t border-slate-700/70 flex flex-wrap items-center justify-between gap-2 text-xs text-slate-400"><span>Mohon menunggu petugas IPSRS menindaklanjuti laporan Anda.</span><span>Data diperbarui otomatis</span></div>
+    </section>
+
 
     <!-- Navbar Utama -->
     <header class="bg-white border-b border-slate-200 sticky top-0 z-30 no-print">
@@ -151,6 +189,7 @@
                 <button onclick="openSoundSettings()" id="btn-sound-settings" class="hidden items-center gap-1.5 px-2.5 py-2 rounded-xl text-xs font-semibold text-slate-600 hover:text-blue-700 hover:bg-blue-50 border border-slate-200 transition-all" title="Pengaturan suara notifikasi IPSRS">
                     <i data-lucide="sliders-horizontal" class="w-4 h-4"></i><span class="hidden sm:inline">Atur Suara</span>
                 </button>
+                <button onclick="openQueueTvDisplay()" id="btn-open-queue-tv" class="hidden items-center gap-1.5 px-2.5 py-2 rounded-xl text-xs font-semibold text-slate-600 hover:text-blue-700 hover:bg-blue-50 border border-slate-200 transition-all" title="Buka layar antrean di monitor / TV"><i data-lucide="monitor" class="w-4 h-4"></i><span class="hidden sm:inline">Layar Antrean TV</span></button>
 
                 <div class="flex items-center gap-1.5 bg-slate-100 p-1 rounded-xl border border-slate-200">
                     <button id="btn-role-ruangan" onclick="switchRole('ruangan')" class="flex items-center gap-2 px-3 py-1.5 rounded-lg text-sm font-medium transition-all bg-white text-teal-700 shadow-sm">
@@ -445,7 +484,7 @@
                     <!-- Kop Surat -->
                     <div class="border-b-2 border-slate-800 pb-4 mb-6 text-center">
                         <h2 class="text-lg font-bold uppercase tracking-wide">Instalasi Pemeliharaan Sarana Rumah Sakit (IPSRS)</h2>
-                        <p class="text-xs text-slate-600 mt-1">Jl. H. Darham Cikopo No. 35, Tenjolaya, Kec. Cicalengka, Kabupaten Bandung, Jawa Barat 40395.</p>
+                        <p class="text-xs text-slate-600 mt-1">Jl. H. Darham Cikopo No. 35, Tenjolaya, Kec. Cicalengka, Kabupaten Bandung, Jawa Barat 40395</p>
                     </div>
 
                     <!-- Judul Dokumen -->
@@ -585,9 +624,13 @@
         // oleh orang yang memeriksa source JavaScript website.
         // ================================================================
         const API_URL = 'https://script.google.com/macros/s/AKfycbxdXjmRUoy3QHS2QGJsTbJBA-Pb2oby2_3ykYcxeRvZxns_6N_nWGROmoBP7Aisg29k/exec';
+        const IS_QUEUE_DISPLAY = new URLSearchParams(window.location.search).get('mode') === 'antrian';
         let currentRole = 'ruangan';
         let ipsrsPassword = ''; // hanya disimpan di memori halaman, tidak di localStorage
         let reports = [];
+        // Indeks rotasi tiap kolom antrean TV, berjalan mandiri.
+        let queueTvWaitingIndex = 0;
+        let queueTvProgressIndex = 0;
         let isSyncing = false;
         let knownReportIds = null;
         let pendingNewReports = [];
@@ -596,6 +639,10 @@
         let ipsrsSoundChoice = localStorage.getItem('simIpsrsSoundChoice') || 'ding';
 
         document.addEventListener('DOMContentLoaded', async () => {
+            if (IS_QUEUE_DISPLAY) {
+                document.body.classList.add('queue-display');
+                document.title = 'Antrean Teknisi IPSRS | RSUD Cicalengka';
+            }
             lucide.createIcons();
             updateDbBadgeUI('loading');
             if (!API_URL || API_URL.includes('ISI_URL_')) {
@@ -605,6 +652,19 @@
                 return;
             }
             await fetchReportsFromSheet(false);
+
+            // Layar TV: ganti laporan yang ditampilkan tiap 2 detik, per kolom secara mandiri.
+            if (IS_QUEUE_DISPLAY) {
+                setInterval(() => {
+                    const waitingCount = reports.filter(r => r.status === 'Menunggu Respon').length;
+                    const progressCount = reports.filter(r => r.status === 'Diproses').length;
+                    if (waitingCount > 1) queueTvWaitingIndex = (queueTvWaitingIndex + 1) % waitingCount;
+                    else queueTvWaitingIndex = 0;
+                    if (progressCount > 1) queueTvProgressIndex = (queueTvProgressIndex + 1) % progressCount;
+                    else queueTvProgressIndex = 0;
+                    renderQueueTvDisplay();
+                }, 5000);
+            }
 
             // Sinkronisasi otomatis: ambil data terbaru setiap 15 detik.
             // Hanya berjalan saat tab aktif dan perangkat sedang online.
@@ -938,6 +998,8 @@
                 document.getElementById('category-chart-panel').classList.add('hidden');
                 document.getElementById('btn-ipsrs-notifications').classList.add('hidden');
                 document.getElementById('btn-sound-settings').classList.add('hidden');
+                document.getElementById('btn-open-queue-tv').classList.add('hidden');
+                document.getElementById('btn-open-queue-tv').classList.remove('flex');
             } else {
                 btnIpsrs.className = 'flex items-center gap-2 px-3 py-1.5 rounded-lg text-sm font-medium transition-all bg-white text-blue-700 shadow-sm';
                 btnRuangan.className = 'flex items-center gap-2 px-3 py-1.5 rounded-lg text-sm font-medium transition-all text-slate-600 hover:text-slate-900';
@@ -951,13 +1013,66 @@
                 document.getElementById('btn-ipsrs-notifications').classList.add('flex');
                 document.getElementById('btn-sound-settings').classList.remove('hidden');
                 document.getElementById('btn-sound-settings').classList.add('flex');
+                document.getElementById('btn-open-queue-tv').classList.remove('hidden');
+                document.getElementById('btn-open-queue-tv').classList.add('flex');
                 if (pendingNewReports.length) notifyIpsrsNewReports();
             }
             renderReports();
         }
 
         // --- RENDER STATISTIK & DAFTAR LAPORAN ---
+        // --- LAYAR ANTREAN TEKNISI IPSRS ---
+        function openQueueTvDisplay() {
+            const url = new URL(window.location.href);
+            url.searchParams.set('mode', 'antrian');
+            window.open(url.toString(), '_blank');
+        }
+
+        function queueTvCard(item, index, isWaiting) {
+            const created = parseDateForSort(item.createdAt || item.tanggalLapor);
+            const mins = created ? Math.max(0,Math.floor((Date.now()-created)/60000)) : null;
+            const elapsed = mins === null ? 'Waktu tidak tersedia' : mins < 60 ? `${mins} menit lalu` : `${Math.floor(mins/60)} jam ${mins%60} menit lalu`;
+            return `<article class="queue-tv-card">
+              <div class="flex items-start justify-between gap-2 mb-2"><div class="queue-tv-number text-white">#${String(index+1).padStart(2,'0')}</div><span class="queue-tv-card-status rounded-full px-2 py-1 font-extrabold ${isWaiting?'bg-amber-300/15 text-amber-300 border border-amber-300/30':'bg-sky-300/15 text-sky-300 border border-sky-300/30'}">${isWaiting?'MENUNGGU RESPONS':'DIPROSES'}</span></div>
+              <div class="queue-tv-room mb-1">${escapeHTML(item.ruangan)}</div>
+              <div class="queue-tv-detail text-slate-300"><span class="text-slate-400">Kategori:</span> ${escapeHTML(item.kategori)}</div>
+              <div class="queue-tv-detail text-slate-300 mt-1"><span class="text-slate-400">Aset:</span> ${escapeHTML(item.namaAset)}</div>
+              <div class="queue-tv-detail text-slate-200 mt-2">${escapeHTML(item.keluhan)}</div>
+              ${!isWaiting && item.teknisi && item.teknisi !== '-' ? `<div class="queue-tv-detail text-cyan-200 mt-2">Teknisi: ${escapeHTML(item.teknisi)}</div>` : ''}
+              <div class="mt-auto pt-2 border-t border-slate-600/70 flex items-center justify-between gap-2 text-[10px] sm:text-xs text-slate-400"><span>${elapsed}</span><span>${escapeHTML(item.tanggalLapor)}</span></div>
+            </article>`;
+        }
+
+        function renderQueueTvLane(items, listId, isWaiting) {
+            const list = document.getElementById(listId);
+            if (!list) return;
+            if (!items.length) {
+                if (isWaiting) queueTvWaitingIndex = 0; else queueTvProgressIndex = 0;
+                list.innerHTML = `<div class="flex w-full items-center justify-center text-center text-slate-400 text-lg py-10">Tidak ada antrean.</div>`;
+                return;
+            }
+            // Setiap kolom menampilkan satu kartu dan berotasi secara mandiri.
+            const selectedIndex = (isWaiting ? queueTvWaitingIndex : queueTvProgressIndex) % items.length;
+            list.innerHTML = queueTvCard(items[selectedIndex], selectedIndex, isWaiting);
+        }
+
+        function renderQueueTvDisplay() {
+            if (!IS_QUEUE_DISPLAY) return;
+            const waiting = reports.filter(r => r.status === 'Menunggu Respon')
+                .sort((a,b) => parseDateForSort(a.createdAt || a.tanggalLapor) - parseDateForSort(b.createdAt || b.tanggalLapor));
+            const progress = reports.filter(r => r.status === 'Diproses')
+                .sort((a,b) => parseDateForSort(a.createdAt || a.tanggalLapor) - parseDateForSort(b.createdAt || b.tanggalLapor));
+            document.getElementById('queue-tv-waiting-count').textContent = waiting.length;
+            document.getElementById('queue-tv-progress-count').textContent = progress.length;
+            renderQueueTvLane(waiting, 'queue-tv-waiting-list', true);
+            renderQueueTvLane(progress, 'queue-tv-progress-list', false);
+            document.getElementById('queue-tv-connection').innerHTML = navigator.onLine
+                ? '<span class="w-2 h-2 rounded-full bg-emerald-400"></span> Terhubung ke database'
+                : '<span class="w-2 h-2 rounded-full bg-rose-400"></span> Koneksi terputus';
+        }
+
         function renderReports() {
+            if (IS_QUEUE_DISPLAY) { renderQueueTvDisplay(); return; }
             const activeRoom = document.getElementById('active-room').value;
             const filterStatus = document.getElementById('filter-status').value;
 

@@ -170,6 +170,7 @@
                 </div>
             </div>
 
+            <button id="btn-sparepart-stock" onclick="openSparepartStock()" class="hidden items-center gap-1.5 px-2.5 py-2 rounded-xl text-xs font-semibold text-blue-700 hover:bg-blue-50 border border-blue-200" title="Kelola stok sparepart"><i data-lucide="package" class="w-4 h-4"></i><span class="hidden sm:inline">Stok Sparepart</span></button>
             <!-- Role Switcher (Simulasi 2 User: Admin Ruangan vs Pekerja IPSRS) -->
             <div class="flex items-center gap-2 sm:gap-3">
                 <!-- Status database (konfigurasi koneksi berada di kode backend, bukan di tampilan) -->
@@ -390,6 +391,14 @@
         </div>
     </div>
 
+    <!-- MODAL STOK SPAREPART IPSRS -->
+    <div id="modal-sparepart-stock" class="fixed inset-0 bg-slate-900/50 backdrop-blur-sm z-50 hidden items-center justify-center p-4 no-print">
+      <div class="bg-white rounded-2xl max-w-3xl w-full max-h-[90vh] overflow-hidden flex flex-col shadow-xl">
+        <div class="p-5 border-b flex items-center justify-between"><div><h3 class="font-bold text-slate-800">Stok Sparepart IPSRS</h3><p class="text-xs text-slate-500">Master barang, jumlah tersedia, dan penambahan stok</p></div><button onclick="closeModal('modal-sparepart-stock')" class="text-slate-500">✕</button></div>
+        <div class="p-4 space-y-3 overflow-y-auto"><input id="stock-search" oninput="renderSparepartStock()" placeholder="Cari sparepart..." class="w-full border rounded-xl px-3 py-2 text-sm"><div id="stock-summary" class="text-xs text-slate-600"></div><div id="stock-table" class="space-y-2"></div></div>
+      </div>
+    </div>
+
     <!-- MODAL 2: Form Tindak Lanjut & Analisa (Pekerja IPSRS) -->
     <div id="modal-ipsrs" class="fixed inset-0 bg-slate-900/50 backdrop-blur-sm z-40 hidden items-center justify-center p-4 no-print">
         <div class="bg-white rounded-2xl max-w-lg w-full shadow-xl border border-slate-200 overflow-hidden max-h-[90vh] flex flex-col">
@@ -434,9 +443,25 @@
                     </select>
                 </div>
 
-                <div id="box-detail-sparepart" class="hidden">
-                    <label class="block text-sm font-medium text-slate-700 mb-1">Rincian Nama & Jumlah Sparepart *</label>
-                    <input type="text" id="ipsrs-detail-sparepart" placeholder="Contoh: 1 buah Kapasitor 2.5 uF, 1 set Kabel Power" class="w-full border border-slate-300 rounded-xl px-3.5 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500">
+                <div id="box-detail-sparepart" class="hidden space-y-3">
+                    <div class="rounded-xl border border-blue-100 bg-blue-50/60 p-3 space-y-2">
+                        <label class="block text-sm font-semibold text-slate-700">Pilih sparepart dari stok</label>
+                        <input id="sparepart-search" oninput="renderSparepartSearch()" type="search" placeholder="Cari nama sparepart..." class="w-full border border-slate-300 rounded-lg px-3 py-2 text-sm">
+                        <div id="sparepart-search-results" class="max-h-36 overflow-y-auto space-y-1"></div>
+                        <div id="selected-sparepart-list" class="space-y-2"></div>
+                        <p class="text-[11px] text-slate-500">Stok hanya berkurang setelah pekerjaan diselesaikan dan penggunaan dikonfirmasi.</p>
+                    </div>
+                    <div class="rounded-xl border border-amber-200 bg-amber-50/60 p-3 space-y-2">
+                        <p class="text-sm font-semibold text-slate-700">Sparepart lainnya / pembelian dadakan</p>
+                        <div class="grid grid-cols-2 gap-2">
+                            <input id="dadakan-name" placeholder="Nama barang" class="col-span-2 border border-slate-300 rounded-lg px-3 py-2 text-sm">
+                            <input id="dadakan-qty" type="number" min="0.01" step="any" placeholder="Jumlah" class="border border-slate-300 rounded-lg px-3 py-2 text-sm">
+                            <select id="dadakan-unit" class="border border-slate-300 rounded-lg px-3 py-2 text-sm"><option value="pcs">pcs</option><option value="meter">meter</option><option value="set">set</option><option value="roll">roll</option><option value="buah">buah</option></select>
+                        </div>
+                        <button type="button" onclick="addDadakanSparepart()" class="text-xs font-semibold text-amber-800 bg-amber-100 rounded-lg px-3 py-2">+ Tambahkan pembelian dadakan</button>
+                        <div id="dadakan-list" class="space-y-1"></div>
+                        <p class="text-[11px] text-amber-800">Tidak masuk stok master dan tidak mengurangi stok.</p>
+                    </div>
                 </div>
 
                 <div>
@@ -628,6 +653,9 @@
         let currentRole = 'ruangan';
         let ipsrsPassword = ''; // hanya disimpan di memori halaman, tidak di localStorage
         let reports = [];
+        let sparepartMaster = [];
+        let selectedSpareparts = [];
+        let dadakanSpareparts = [];
         // Indeks rotasi tiap kolom antrean TV, berjalan mandiri.
         let queueTvWaitingIndex = 0;
         let queueTvProgressIndex = 0;
@@ -652,6 +680,7 @@
                 return;
             }
             await fetchReportsFromSheet(false);
+            await loadSpareparts();
 
             // Layar TV: ganti laporan yang ditampilkan tiap 2 detik, per kolom secara mandiri.
             if (IS_QUEUE_DISPLAY) {
@@ -896,6 +925,12 @@
                 analisa: String(r.analisa || '-'),
                 butuhSparepart: String(r.butuhSparepart || 'Tidak Ada'),
                 detailSparepart: String(r.detailSparepart || '-'),
+                sparepartUsageJson: String(r.sparepartUsageJson || '[]'),
+                purchaseDadakanJson: String(r.purchaseDadakanJson || '[]'),
+                sparepartProcessed: String(r.sparepartProcessed || ''),
+                sparepartUsage: Array.isArray(r.sparepartUsage) ? r.sparepartUsage : safeParseArray(r.sparepartUsageJson),
+                purchaseDadakan: Array.isArray(r.purchaseDadakan) ? r.purchaseDadakan : safeParseArray(r.purchaseDadakanJson),
+                confirmSparepartUsage: r.confirmSparepartUsage === true,
                 status: String(r.status || 'Menunggu Respon'),
                 createdAt: String(r.createdAt || ''),
                 approvalBy: String(r.approvalBy || ''),
@@ -996,11 +1031,15 @@
                 roomBox.classList.remove('hidden');
                 btnLapor.classList.remove('hidden');
                 document.getElementById('category-chart-panel').classList.add('hidden');
+                document.getElementById('btn-sparepart-stock').classList.add('hidden');
+                document.getElementById('btn-sparepart-stock').classList.remove('flex');
                 document.getElementById('btn-ipsrs-notifications').classList.add('hidden');
                 document.getElementById('btn-sound-settings').classList.add('hidden');
                 document.getElementById('btn-open-queue-tv').classList.add('hidden');
                 document.getElementById('btn-open-queue-tv').classList.remove('flex');
             } else {
+                document.getElementById('btn-sparepart-stock').classList.remove('hidden');
+                document.getElementById('btn-sparepart-stock').classList.add('flex');
                 btnIpsrs.className = 'flex items-center gap-2 px-3 py-1.5 rounded-lg text-sm font-medium transition-all bg-white text-blue-700 shadow-sm';
                 btnRuangan.className = 'flex items-center gap-2 px-3 py-1.5 rounded-lg text-sm font-medium transition-all text-slate-600 hover:text-slate-900';
                 document.getElementById('ipsrs-role-label').textContent = 'Keluar IPSRS';
@@ -1426,7 +1465,9 @@
             document.getElementById('ipsrs-teknisi').value = item.teknisi !== '-' ? item.teknisi : '';
             document.getElementById('ipsrs-analisa').value = item.analisa !== '-' ? item.analisa : '';
             document.getElementById('ipsrs-butuh-sparepart').value = item.butuhSparepart;
-            document.getElementById('ipsrs-detail-sparepart').value = item.detailSparepart !== '-' ? item.detailSparepart : '';
+            selectedSpareparts = Array.isArray(item.sparepartUsage) ? item.sparepartUsage.map(x=>({...x})) : safeParseArray(item.sparepartUsageJson);
+            dadakanSpareparts = Array.isArray(item.purchaseDadakan) ? item.purchaseDadakan.map(x=>({...x})) : safeParseArray(item.purchaseDadakanJson);
+            renderSelectedSpareparts(); renderDadakanSpareparts();
             
             if (item.status !== 'Menunggu Respon' && item.status !== 'Approved') {
                 document.getElementById('ipsrs-status').value = item.status;
@@ -1451,11 +1492,14 @@
                 teknisi: document.getElementById('ipsrs-teknisi').value.trim(),
                 analisa: document.getElementById('ipsrs-analisa').value.trim(),
                 butuhSparepart: document.getElementById('ipsrs-butuh-sparepart').value,
-                detailSparepart: document.getElementById('ipsrs-butuh-sparepart').value === 'Ya, Diganti'
-                    ? document.getElementById('ipsrs-detail-sparepart').value.trim() : '-',
+                detailSparepart: buildSparepartSummary(),
+                sparepartUsage: selectedSpareparts,
+                purchaseDadakan: dadakanSpareparts,
+                confirmSparepartUsage: status === 'Sudah Selesai' ? ((selectedSpareparts.length || dadakanSpareparts.length) ? confirm('Saya memastikan sparepart yang dipilih benar-benar telah digunakan/dibeli untuk pekerjaan ini. Lanjutkan?') : true) : false,
                 status,
                 tanggalSelesai: status === 'Sudah Selesai' ? getFormattedDate() : (status === 'Approved' ? old.tanggalSelesai : '-')
             });
+            if (status === 'Sudah Selesai' && (selectedSpareparts.length || dadakanSpareparts.length) && !updated.confirmSparepartUsage) return showToast('Konfirmasi penggunaan sparepart dibatalkan.');
             const saved = await syncToGoogleSheet('update', updated);
             if (!saved) return;
             reports[idx] = updated;
@@ -1489,16 +1533,78 @@
             showToast('Laporan berhasil dihapus.');
         }
 
+
+        async function loadSpareparts() {
+            try {
+                const response = await fetch(API_URL, {method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({action:'getSpareparts'})});
+                const result = await response.json();
+                if (result.status === 'success') sparepartMaster = result.data || [];
+            } catch(e) { console.warn('Data stok belum dapat dimuat',e); }
+        }
+        function safeParseArray(value) { try { const x=JSON.parse(value||'[]'); return Array.isArray(x)?x:[]; } catch(e){return [];} }
+        function renderSparepartSearch() {
+            const q=(document.getElementById('sparepart-search')?.value||'').toLowerCase();
+            const box=document.getElementById('sparepart-search-results'); if(!box)return;
+            const chosen=new Set(selectedSpareparts.map(x=>x.itemId));
+            const list=sparepartMaster.filter(x=>x.aktif && x.namaBarang.toLowerCase().includes(q) && !chosen.has(x.itemId)).slice(0,12);
+            box.innerHTML=list.length?list.map(x=>`<button type="button" onclick="addStockSparepart('${x.itemId}')" class="w-full flex justify-between text-left bg-white border rounded-lg px-3 py-2 text-xs hover:bg-blue-50"><span>${escapeHTML(x.namaBarang)}</span><b>${x.stokSaatIni} ${escapeHTML(x.satuan)}</b></button>`).join(''):'<p class="text-xs text-slate-500 py-2">Barang tidak ditemukan atau sudah dipilih.</p>';
+        }
+        function addStockSparepart(id) {
+            const x=sparepartMaster.find(a=>a.itemId===id); if(!x)return;
+            selectedSpareparts.push({itemId:x.itemId,namaBarang:x.namaBarang,satuan:x.satuan,jumlah:1});
+            renderSelectedSpareparts(); renderSparepartSearch();
+        }
+        function renderSelectedSpareparts() {
+            const box=document.getElementById('selected-sparepart-list'); if(!box)return;
+            box.innerHTML=selectedSpareparts.map((x,i)=>`<div class="flex items-center gap-2 bg-white border rounded-lg p-2"><div class="min-w-0 flex-1"><p class="text-xs font-semibold">${escapeHTML(x.namaBarang)}</p><p class="text-[10px] text-slate-500">Stok: ${(sparepartMaster.find(s=>s.itemId===x.itemId)||{}).stokSaatIni ?? '-'} ${escapeHTML(x.satuan)}</p></div><input aria-label="Jumlah" type="number" min="0.01" step="any" value="${x.jumlah}" onchange="changeSelectedSparepart(${i},this.value)" class="w-20 border rounded-lg px-2 py-1 text-xs"><span class="text-xs">${escapeHTML(x.satuan)}</span><button type="button" onclick="removeSelectedSparepart(${i})" class="text-rose-600 px-1">✕</button></div>`).join('');
+        }
+        function changeSelectedSparepart(i,v){selectedSpareparts[i].jumlah=Number(v); }
+        function removeSelectedSparepart(i){selectedSpareparts.splice(i,1);renderSelectedSpareparts();renderSparepartSearch();}
+        function addDadakanSparepart(){
+            const name=document.getElementById('dadakan-name').value.trim(),jumlah=Number(document.getElementById('dadakan-qty').value),satuan=document.getElementById('dadakan-unit').value;
+            if(!name||!(jumlah>0))return showToast('Isi nama barang dan jumlah pembelian dadakan.');
+            dadakanSpareparts.push({namaBarang:name,jumlah,satuan,catatan:'Pembelian dadakan'});
+            document.getElementById('dadakan-name').value='';document.getElementById('dadakan-qty').value='';
+            renderDadakanSpareparts();
+        }
+        function renderDadakanSpareparts(){
+            const box=document.getElementById('dadakan-list');if(!box)return;
+            box.innerHTML=dadakanSpareparts.map((x,i)=>`<div class="flex justify-between items-center bg-white border rounded-lg px-2 py-1.5 text-xs"><span>${escapeHTML(x.namaBarang)} — ${x.jumlah} ${escapeHTML(x.satuan)}</span><button type="button" onclick="dadakanSpareparts.splice(${i},1);renderDadakanSpareparts()" class="text-rose-600">Hapus</button></div>`).join('');
+        }
+        function buildSparepartSummary(){
+            const a=selectedSpareparts.map(x=>`${x.jumlah} ${x.satuan} ${x.namaBarang}`);
+            const b=dadakanSpareparts.map(x=>`${x.jumlah} ${x.satuan} ${x.namaBarang} (dadakan)`);
+            return a.concat(b).join('; ')||'-';
+        }
+        async function openSparepartStock(){
+            await loadSpareparts();renderSparepartStock();
+            document.getElementById('modal-sparepart-stock').classList.remove('hidden');
+            document.getElementById('modal-sparepart-stock').classList.add('flex');
+        }
+        function renderSparepartStock(){
+            const q=(document.getElementById('stock-search')?.value||'').toLowerCase();
+            const rows=sparepartMaster.filter(x=>x.namaBarang.toLowerCase().includes(q));
+            const zero=sparepartMaster.filter(x=>x.stokSaatIni<=0).length;
+            document.getElementById('stock-summary').textContent=`${sparepartMaster.length} jenis barang • ${zero} barang stok kosong`;
+            document.getElementById('stock-table').innerHTML=rows.map(x=>`<div class="flex items-center gap-2 border rounded-xl p-3"><div class="min-w-0 flex-1"><p class="text-sm font-semibold">${escapeHTML(x.namaBarang)}</p><p class="text-xs text-slate-500">Stok awal ${x.stokAwal} ${escapeHTML(x.satuan)}</p></div><b class="text-sm ${x.stokSaatIni<=0?'text-rose-600':'text-slate-700'}">${x.stokSaatIni} ${escapeHTML(x.satuan)}</b><button onclick="addSparepartStock('${x.itemId}')" class="text-xs bg-blue-600 text-white rounded-lg px-3 py-2">Stok Masuk</button></div>`).join('');
+        }
+        async function addSparepartStock(id){
+            const qty=Number(prompt('Masukkan jumlah stok masuk:'));if(!(qty>0))return;
+            const catatan=prompt('Catatan (opsional):')||'';
+            try{
+                const response=await fetch(API_URL,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({action:'adjustStock',data:{itemId:id,jumlah:qty,catatan},password:ipsrsPassword})});
+                const result=await response.json();if(result.status!=='success')throw new Error(result.message||'Gagal menambah stok');
+                await loadSpareparts();renderSparepartStock();showToast('Stok berhasil ditambahkan.');
+            }catch(e){showToast('Gagal menambah stok: '+e.message);}
+        }
+
         function toggleSparepartInput() {
             const val = document.getElementById('ipsrs-butuh-sparepart').value;
             const box = document.getElementById('box-detail-sparepart');
-            const input = document.getElementById('ipsrs-detail-sparepart');
             if (val === 'Ya, Diganti') {
                 box.classList.remove('hidden');
-                input.setAttribute('required', 'true');
             } else {
                 box.classList.add('hidden');
-                input.removeAttribute('required');
             }
         }
 

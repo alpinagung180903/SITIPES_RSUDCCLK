@@ -366,7 +366,7 @@
                     <!-- Kop Surat -->
                     <div class="border-b-2 border-slate-800 pb-4 mb-6 text-center">
                         <h2 class="text-lg font-bold uppercase tracking-wide">Instalasi Pemeliharaan Sarana Rumah Sakit (IPSRS)</h2>
-                        <p class="text-xs text-slate-600 mt-1">Jl. Kesehatan No. 123 • Telp. (022) 1234567 • Email: ipsrs@rumahsakit.go.id</p>
+                        <p class="text-xs text-slate-600 mt-1">Jl. H. Darham Cikopo No. 35, Tenjolaya, Kec. Cicalengka, Kabupaten Bandung, Jawa Barat 40395.</p>
                     </div>
 
                     <!-- Judul Dokumen -->
@@ -441,6 +441,28 @@
                         </div>
                     </div>
                 </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- MODAL BERBAGI LAPORAN KE WHATSAPP -->
+    <div id="modal-share-whatsapp" class="fixed inset-0 bg-slate-900/50 backdrop-blur-sm z-[80] hidden items-center justify-center p-4 no-print">
+        <div class="bg-white rounded-2xl max-w-md w-full shadow-xl border border-slate-200 overflow-hidden">
+            <div class="px-6 py-4 bg-emerald-50 border-b border-emerald-100">
+                <div class="flex items-center gap-2">
+                    <i data-lucide="check-circle-2" class="w-5 h-5 text-emerald-600"></i>
+                    <h3 class="font-bold text-slate-800">Laporan berhasil disimpan!</h3>
+                </div>
+                <p class="text-xs text-slate-600 mt-1">Bagikan informasi laporan ini ke Grup Koordinasi WhatsApp.</p>
+            </div>
+            <div class="p-6 space-y-4">
+                <div id="share-report-preview" class="text-sm text-slate-700 bg-slate-50 border border-slate-200 rounded-xl p-3 whitespace-pre-line max-h-56 overflow-y-auto"></div>
+                <button type="button" onclick="shareLastReportWhatsApp()" class="w-full inline-flex items-center justify-center gap-2 bg-emerald-600 hover:bg-emerald-700 text-white font-semibold rounded-xl px-4 py-3 transition">
+                    <i data-lucide="message-circle" class="w-5 h-5"></i>
+                    Bagikan ke Grup Koordinasi
+                </button>
+                <button type="button" onclick="closeModal('modal-share-whatsapp')" class="w-full text-slate-500 hover:text-slate-700 text-sm font-medium py-2">Nanti saja</button>
+                <p class="text-[11px] text-slate-500 text-center">WhatsApp akan terbuka dengan pesan siap dibagikan. Pilih grup Koordinasi lalu tekan Kirim.</p>
             </div>
         </div>
     </div>
@@ -1133,9 +1155,54 @@
                 document.getElementById('form-lapor').reset();
                 closeModal('modal-lapor');
                 showToast(`Laporan ${report.id} berhasil disimpan.`);
+                openWhatsAppShareModal(report);
             } finally {
                 button.disabled = false;
             }
+        }
+
+        // --- BAGIKAN LAPORAN BARU KE WHATSAPP ---
+        let lastSubmittedReportForWhatsApp = null;
+
+        function buildWhatsAppReportMessage(report) {
+            return [
+                '🔔 *LAPORAN KERUSAKAN BARU — SIM-IPSRS*',
+                '',
+                '*RSUD CICALENGKA*',
+                '',
+                `*Nomor Laporan:* ${report.id || '-'}`,
+                `*Ruangan:* ${report.ruangan || '-'}`,
+                `*Nama Pelapor:* ${report.pelapor || '-'}`,
+                `*Kategori:* ${report.kategori || '-'}`,
+                `*Nama Alat/Bagian:* ${report.namaAset || '-'}`,
+                `*Keluhan/Kerusakan:* ${report.keluhan || '-'}`,
+                `*Tanggal Laporan:* ${report.tanggalLapor || '-'}`,
+                '',
+                'Mohon perhatian dan tindak lanjut dari petugas IPSRS.',
+                '',
+                '_Pesan disiapkan melalui SIM-IPSRS._'
+            ].join('\n');
+        }
+
+        function openWhatsAppShareModal(report) {
+            lastSubmittedReportForWhatsApp = report;
+            document.getElementById('share-report-preview').textContent =
+                buildWhatsAppReportMessage(report).replace(/\*/g, '');
+            document.getElementById('modal-share-whatsapp').classList.remove('hidden');
+            document.getElementById('modal-share-whatsapp').classList.add('flex');
+            if (window.lucide) lucide.createIcons();
+        }
+
+        function shareLastReportWhatsApp() {
+            if (!lastSubmittedReportForWhatsApp) {
+                showToast('Data laporan untuk dibagikan tidak ditemukan.');
+                return;
+            }
+            const message = buildWhatsAppReportMessage(lastSubmittedReportForWhatsApp);
+            const url = 'https://wa.me/?text=' + encodeURIComponent(message);
+            // Admin memilih grup Koordinasi di WhatsApp, lalu menekan Kirim.
+            window.open(url, '_blank', 'noopener,noreferrer');
+            closeModal('modal-share-whatsapp');
         }
 
         // Format Tanggal Sekarang

@@ -69,6 +69,9 @@
                 <button onclick="toggleIpsrsNotifications()" id="btn-ipsrs-notifications" class="hidden items-center gap-1.5 px-2.5 py-2 rounded-xl text-xs font-semibold text-slate-600 hover:text-blue-700 hover:bg-blue-50 border border-slate-200 transition-all" title="Aktifkan atau nonaktifkan notifikasi suara IPSRS" aria-pressed="false">
                     <i data-lucide="bell-off" class="w-4 h-4"></i><span class="hidden sm:inline">Suara Mati</span>
                 </button>
+                <button onclick="openSoundSettings()" id="btn-sound-settings" class="hidden items-center gap-1.5 px-2.5 py-2 rounded-xl text-xs font-semibold text-slate-600 hover:text-blue-700 hover:bg-blue-50 border border-slate-200 transition-all" title="Pengaturan suara notifikasi IPSRS">
+                    <i data-lucide="sliders-horizontal" class="w-4 h-4"></i><span class="hidden sm:inline">Atur Suara</span>
+                </button>
 
                 <div class="flex items-center gap-1.5 bg-slate-100 p-1 rounded-xl border border-slate-200">
                     <button id="btn-role-ruangan" onclick="switchRole('ruangan')" class="flex items-center gap-2 px-3 py-1.5 rounded-lg text-sm font-medium transition-all bg-white text-teal-700 shadow-sm">
@@ -96,7 +99,8 @@
             <!-- Filter Ruangan Khusus Admin Ruangan -->
             <div id="ruangan-selector-box" class="flex items-center gap-2">
                 <label for="active-room" class="text-xs font-semibold text-teal-900 uppercase">Ruangan Anda:</label>
-                <select id="active-room" onchange="renderReports()" class="bg-white border border-teal-200 text-teal-900 text-xs font-medium rounded-lg px-2.5 py-1.5 focus:outline-none focus:ring-2 focus:ring-teal-500">
+                <select id="active-room" onchange="renderReports()" required class="bg-white border border-teal-200 text-teal-900 text-xs font-medium rounded-lg px-2.5 py-1.5 focus:outline-none focus:ring-2 focus:ring-teal-500">
+                    <option value="" selected disabled>-- Pilih dulu ruangan --</option>
                     <option value="IGD (Instalasi Gawat Darurat)">IGD (Instalasi Gawat Darurat)</option>
                     <option value="Bag.Keuangan">Bag.Keuangan</option>
                     <option value="Bag.Penunjang">Bag.Penunjang</option>
@@ -151,6 +155,18 @@
         <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3" id="stats-container">
             <!-- Diisi otomatis via JS -->
         </div>
+
+        <!-- Grafik kategori keluhan khusus area IPSRS -->
+        <section id="category-chart-panel" class="hidden bg-white rounded-2xl border border-slate-200 p-5 shadow-sm">
+            <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-1 mb-4">
+                <div>
+                    <h2 class="font-bold text-slate-800">Grafik Total Keluhan per Kategori</h2>
+                    <p class="text-xs text-slate-500">Jumlah seluruh laporan berdasarkan kategori kerusakan.</p>
+                </div>
+                <span id="category-chart-total" class="text-xs font-semibold text-blue-700 bg-blue-50 border border-blue-100 rounded-lg px-3 py-1.5">0 Keluhan</span>
+            </div>
+            <div id="category-chart" class="space-y-3"></div>
+        </section>
 
         <!-- Bar Aksi & Filter -->
         <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 bg-white p-4 rounded-2xl border border-slate-200 shadow-sm">
@@ -227,9 +243,14 @@
                     <div>
                         <label class="block text-sm font-medium text-slate-700 mb-1">Kategori Kerusakan *</label>
                         <select id="input-kategori" required class="w-full border border-slate-300 rounded-xl px-3.5 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-teal-500">
-                            <option value="Alat Medis">Alat Medis</option>
-                            <option value="Alat Non-Medis / Elektronik">Alat Non-Medis / Elektronik</option>
-                            <option value="Bangunan / Sarana">Bangunan / Sarana</option>
+                            <option value="" selected disabled>-- Pilih kategori kerusakan --</option>
+                            <option value="Alat Kesehatan">Alat Kesehatan</option>
+                            <option value="Alat Listrik">Alat Listrik</option>
+                            <option value="Bangunan">Bangunan</option>
+                            <option value="Mebeuler">Mebeuler</option>
+                            <option value="Gas Medis">Gas Medis</option>
+                            <option value="Plumbing/Perairan">Plumbing/Perairan</option>
+                            <option value="Lainnya">Lainnya</option>
                         </select>
                     </div>
                     <div>
@@ -424,6 +445,30 @@
         </div>
     </div>
 
+    <!-- MODAL PENGATURAN SUARA NOTIFIKASI IPSRS -->
+    <div id="modal-sound-settings" class="fixed inset-0 bg-slate-900/50 backdrop-blur-sm z-[70] hidden items-center justify-center p-4 no-print">
+        <div class="bg-white rounded-2xl max-w-sm w-full shadow-xl border border-slate-200 overflow-hidden">
+            <div class="px-6 py-4 bg-blue-50 border-b border-blue-100 flex items-center justify-between">
+                <div><h3 class="font-bold text-slate-800">Pengaturan Suara</h3><p class="text-xs text-slate-500 mt-1">Pilih bunyi notifikasi laporan baru IPSRS.</p></div>
+                <button onclick="closeModal('modal-sound-settings')" class="text-slate-400 hover:text-slate-600 p-1 rounded-lg"><i data-lucide="x" class="w-5 h-5"></i></button>
+            </div>
+            <div class="p-6 space-y-4">
+                <div>
+                    <label for="ipsrs-sound-choice" class="block text-sm font-medium text-slate-700 mb-2">Jenis suara notifikasi</label>
+                    <select id="ipsrs-sound-choice" onchange="saveSoundChoice(this.value)" class="w-full border border-slate-300 rounded-xl px-3.5 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500">
+                        <option value="ding">Ding – singkat dan halus</option>
+                        <option value="tingtong">Ting-Tong – seperti bel</option>
+                        <option value="digital">Digital – notifikasi aplikasi</option>
+                        <option value="alarm">Alarm – lebih tegas</option>
+                    </select>
+                </div>
+                <button onclick="testIpsrsNotificationSound()" class="w-full flex items-center justify-center gap-2 bg-blue-600 hover:bg-blue-700 text-white font-semibold px-4 py-2.5 rounded-xl"><i data-lucide="play" class="w-4 h-4"></i> Tes Suara</button>
+                <p class="text-xs text-slate-500">Pilihan suara disimpan di browser ini. Notifikasi suara hanya aktif saat Area IPSRS digunakan.</p>
+                <div class="flex justify-end"><button onclick="closeModal('modal-sound-settings')" class="px-4 py-2 rounded-xl text-sm text-slate-600 hover:bg-slate-100">Tutup</button></div>
+            </div>
+        </div>
+    </div>
+
     <!-- Toast Notification (Pengganti alert) -->
     <div id="toast" class="fixed bottom-5 right-5 bg-slate-900 text-white px-4 py-3 rounded-xl shadow-lg text-sm font-medium flex items-center gap-2.5 transform translate-y-20 opacity-0 transition-all duration-300 z-50 no-print">
         <i data-lucide="check-circle-2" class="w-5 h-5 text-teal-400"></i>
@@ -447,6 +492,7 @@
         let pendingNewReports = [];
         let ipsrsSoundEnabled = false;
         let notificationAudioContext = null;
+        let ipsrsSoundChoice = localStorage.getItem('simIpsrsSoundChoice') || 'ding';
 
         document.addEventListener('DOMContentLoaded', async () => {
             lucide.createIcons();
@@ -512,22 +558,58 @@
             }
         }
 
-        function playIpsrsNotificationSound() {
-            if (!ipsrsSoundEnabled || !notificationAudioContext) return;
+        function openSoundSettings() {
+            if (currentRole !== 'ipsrs') return;
+            document.getElementById('ipsrs-sound-choice').value = ipsrsSoundChoice;
+            document.getElementById('modal-sound-settings').classList.remove('hidden');
+            document.getElementById('modal-sound-settings').classList.add('flex');
+            lucide.createIcons();
+        }
+
+        function saveSoundChoice(choice) {
+            const allowed = ['ding', 'tingtong', 'digital', 'alarm'];
+            ipsrsSoundChoice = allowed.includes(choice) ? choice : 'ding';
+            localStorage.setItem('simIpsrsSoundChoice', ipsrsSoundChoice);
+            showToast('Pilihan suara notifikasi berhasil disimpan.');
+        }
+
+        async function testIpsrsNotificationSound() {
+            try {
+                const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+                if (!AudioContextClass) {
+                    showToast('Browser ini belum mendukung suara notifikasi.');
+                    return;
+                }
+                notificationAudioContext = notificationAudioContext || new AudioContextClass();
+                if (notificationAudioContext.state === 'suspended') await notificationAudioContext.resume();
+                playIpsrsNotificationSound(true);
+            } catch (error) {
+                showToast('Suara belum dapat diputar. Periksa izin suara browser.');
+            }
+        }
+
+        function playIpsrsNotificationSound(force = false) {
+            if ((!ipsrsSoundEnabled && !force) || !notificationAudioContext) return;
             if (notificationAudioContext.state === 'suspended') return;
+            const patterns = {
+                ding: [{ f: 880, t: 0, d: 0.24 }],
+                tingtong: [{ f: 880, t: 0, d: 0.22 }, { f: 660, t: 0.28, d: 0.30 }],
+                digital: [{ f: 1047, t: 0, d: 0.10 }, { f: 1319, t: 0.13, d: 0.10 }, { f: 1568, t: 0.26, d: 0.16 }],
+                alarm: [{ f: 880, t: 0, d: 0.16 }, { f: 660, t: 0.20, d: 0.16 }, { f: 880, t: 0.40, d: 0.16 }, { f: 660, t: 0.60, d: 0.22 }]
+            };
             const now = notificationAudioContext.currentTime;
-            [0, 0.22].forEach((offset, index) => {
+            (patterns[ipsrsSoundChoice] || patterns.ding).forEach(note => {
                 const oscillator = notificationAudioContext.createOscillator();
                 const gain = notificationAudioContext.createGain();
                 oscillator.type = 'sine';
-                oscillator.frequency.value = index === 0 ? 880 : 1175;
-                gain.gain.setValueAtTime(0.0001, now + offset);
-                gain.gain.exponentialRampToValueAtTime(0.18, now + offset + 0.025);
-                gain.gain.exponentialRampToValueAtTime(0.0001, now + offset + 0.18);
+                oscillator.frequency.setValueAtTime(note.f, now + note.t);
+                gain.gain.setValueAtTime(0.0001, now + note.t);
+                gain.gain.exponentialRampToValueAtTime(0.16, now + note.t + 0.02);
+                gain.gain.exponentialRampToValueAtTime(0.0001, now + note.t + note.d);
                 oscillator.connect(gain);
                 gain.connect(notificationAudioContext.destination);
-                oscillator.start(now + offset);
-                oscillator.stop(now + offset + 0.19);
+                oscillator.start(now + note.t);
+                oscillator.stop(now + note.t + note.d + 0.01);
             });
         }
 
@@ -752,7 +834,9 @@
                 desc.innerHTML = 'Anda menggunakan akses <strong>Admin Ruangan</strong>. Buat laporan dan konfirmasi hasil pekerjaan setelah diperiksa.';
                 roomBox.classList.remove('hidden');
                 btnLapor.classList.remove('hidden');
+                document.getElementById('category-chart-panel').classList.add('hidden');
                 document.getElementById('btn-ipsrs-notifications').classList.add('hidden');
+                document.getElementById('btn-sound-settings').classList.add('hidden');
             } else {
                 btnIpsrs.className = 'flex items-center gap-2 px-3 py-1.5 rounded-lg text-sm font-medium transition-all bg-white text-blue-700 shadow-sm';
                 btnRuangan.className = 'flex items-center gap-2 px-3 py-1.5 rounded-lg text-sm font-medium transition-all text-slate-600 hover:text-slate-900';
@@ -761,8 +845,11 @@
                 desc.innerHTML = 'Area <strong>IPSRS aktif</strong>. Anda dapat mengisi analisa, tindakan, sparepart, memperbarui status, dan menghapus laporan.';
                 roomBox.classList.add('hidden');
                 btnLapor.classList.add('hidden');
+                document.getElementById('category-chart-panel').classList.remove('hidden');
                 document.getElementById('btn-ipsrs-notifications').classList.remove('hidden');
                 document.getElementById('btn-ipsrs-notifications').classList.add('flex');
+                document.getElementById('btn-sound-settings').classList.remove('hidden');
+                document.getElementById('btn-sound-settings').classList.add('flex');
                 if (pendingNewReports.length) notifyIpsrsNewReports();
             }
             renderReports();
@@ -778,8 +865,9 @@
                 ? reports.filter(r => r.ruangan === activeRoom)
                 : reports;
 
-            // Render Statistik
+            // Render Statistik dan grafik kategori
             renderStats(roleFiltered);
+            renderCategoryChart(roleFiltered);
 
             // Filter berdasarkan Dropdown Status
             let finalReports = filterStatus === 'ALL'
@@ -938,6 +1026,53 @@
             document.getElementById('stats-container').innerHTML = statsHtml;
         }
 
+        function renderCategoryChart(list) {
+            const categories = [
+                'Alat Kesehatan',
+                'Alat Listrik',
+                'Bangunan',
+                'Mebeuler',
+                'Gas Medis',
+                'Plumbing/Perairan',
+                'Lainnya'
+            ];
+
+            // Pemetaan kategori lama agar laporan yang sudah tersimpan tetap masuk grafik.
+            const normalizeCategory = (value) => {
+                const category = String(value || '').trim().toLowerCase();
+                if (category === 'alat medis' || category === 'alat kesehatan') return 'Alat Kesehatan';
+                if (category === 'alat non-medis / elektronik' || category === 'alat listrik') return 'Alat Listrik';
+                if (category === 'bangunan / sarana' || category === 'bangunan') return 'Bangunan';
+                if (category === 'mebeuler') return 'Mebeuler';
+                if (category === 'gas medis') return 'Gas Medis';
+                if (category === 'plumbing/perairan' || category === 'plumbing / perairan') return 'Plumbing/Perairan';
+                if (category === 'lainnya') return 'Lainnya';
+                return 'Lainnya';
+            };
+
+            const counts = Object.fromEntries(categories.map(category => [category, 0]));
+            list.forEach(item => {
+                const category = normalizeCategory(item.kategori);
+                counts[category] = (counts[category] || 0) + 1;
+            });
+            const maxCount = Math.max(1, ...Object.values(counts));
+            const total = list.length;
+            document.getElementById('category-chart-total').textContent = `${total} Keluhan`;
+            document.getElementById('category-chart').innerHTML = categories.map(category => {
+                const count = counts[category];
+                const width = total ? (count / maxCount) * 100 : 0;
+                return `
+                    <div class="grid grid-cols-[minmax(105px,145px)_1fr_34px] items-center gap-3">
+                        <span class="text-xs sm:text-sm font-medium text-slate-700">${category}</span>
+                        <div class="h-3 bg-slate-100 rounded-full overflow-hidden">
+                            <div class="h-full bg-teal-500 rounded-full transition-all duration-500" style="width:${width}%"></div>
+                        </div>
+                        <span class="text-sm font-bold text-slate-800 text-right tabular-nums">${count}</span>
+                    </div>
+                `;
+            }).join('');
+        }
+
         function getStatusBadge(status) {
             switch (status) {
                 case 'Menunggu Respon': return 'bg-slate-100 text-slate-700 border-slate-200';
@@ -952,8 +1087,14 @@
 
         // --- MODAL 1: LAPORAN BARU (ADMIN RUANGAN) ---
         function openModalLapor() {
+            const selectedRoom = document.getElementById('active-room').value;
+            if (!selectedRoom) {
+                showToast('Silakan pilih ruangan terlebih dahulu.');
+                document.getElementById('active-room').focus();
+                return;
+            }
             document.getElementById('form-lapor').reset();
-            document.getElementById('input-ruangan').value = document.getElementById('active-room').value;
+            document.getElementById('input-ruangan').value = selectedRoom;
             document.getElementById('modal-lapor').classList.remove('hidden');
             document.getElementById('modal-lapor').classList.add('flex');
         }
@@ -962,6 +1103,14 @@
             e.preventDefault();
             const button = document.getElementById('btn-submit-lapor');
             if (button.disabled) return;
+            if (!document.getElementById('input-ruangan').value.trim()) {
+                showToast('Ruangan wajib dipilih terlebih dahulu.');
+                return;
+            }
+            if (!document.getElementById('input-kategori').value) {
+                showToast('Kategori kerusakan wajib dipilih.');
+                return;
+            }
             button.disabled = true;
             const now = new Date();
             const report = normalizeReport({

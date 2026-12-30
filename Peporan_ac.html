@@ -50,18 +50,55 @@
             <div class="flex items-center gap-2 text-sky-900">
                 <i class="fa-solid fa-circle-info text-sky-600"></i>
                 <span id="roleBannerText">
-                    <strong>Admin Ruangan (Tanpa Password Lapor):</strong> Pilih Area & Kamar, cek stiker AC (KSO / Non-KSO), lalu laporkan. Tombol <strong>Approve</strong> dilindungi PIN ruangan agar tidak bisa di-approve sepihak oleh vendor.
+                    <strong>Admin Ruangan (Tanpa Password Lapor):</strong> Pilih Area & Kamar, cek stiker AC (KSO / Non-KSO), lalu laporkan. Tombol <strong>Approve</strong>
                 </span>
             </div>
             <div class="flex items-center gap-2">
                 <label for="active-room" class="text-xs font-semibold text-sky-900">Area Aktif:</label>
                 <select id="active-room" onchange="onAreaChange()" class="bg-white border border-sky-200 rounded-lg px-2.5 py-1 text-xs font-medium text-slate-700 focus:ring-2 focus:ring-sky-500 focus:outline-none">
                     <option value="ALL">Semua Area</option>
-                    <option value="Kinanti 2A">Kinanti 2A</option>
-                    <option value="IGD">IGD</option>
+                    <option value="IGD (Instalasi Gawat Darurat)">IGD (Instalasi Gawat Darurat)</option>
+                    <option value="Bag.Keuangan">Bag.Keuangan</option>
+                    <option value="Bag.Penunjang">Bag.Penunjang</option>
+                    <option value="Bag.Umum & Kepeg">Bag.Umum &amp; Kepeg</option>
+                    <option value="CSSD">CSSD</option>
+                    <option value="Gudang Farmasi">Gudang Farmasi</option>
+                    <option value="HCU">HCU</option>
+                    <option value="HEMODIALISA">HEMODIALISA</option>
+                    <option value="IBS">IBS</option>
                     <option value="ICU">ICU</option>
+                    <option value="Kinanti 1B">Kinanti 1B</option>
+                    <option value="Kinanti 2A">Kinanti 2A</option>
+                    <option value="Kinanti 2B">Kinanti 2B</option>
+                    <option value="Kinanti 3A">Kinanti 3A</option>
+                    <option value="Kinanti 3B">Kinanti 3B</option>
+                    <option value="Klinik Anak">Klinik Anak</option>
+                    <option value="Klinik Bedah">Klinik Bedah</option>
+                    <option value="Klinik Dalam">Klinik Dalam</option>
+                    <option value="Klinik DOTS&PDP">Klinik DOTS&amp;PDP</option>
+                    <option value="Klinik Fisioterapi">Klinik Fisioterapi</option>
+                    <option value="Klinik Gigi">Klinik Gigi</option>
+                    <option value="Klinik Jantung">Klinik Jantung</option>
+                    <option value="Klinik Jiwa">Klinik Jiwa</option>
+                    <option value="Klinik Kandungan">Klinik Kandungan</option>
+                    <option value="Klinik Kulit&Kelamin">Klinik Kulit&amp;Kelamin</option>
+                    <option value="Klinik Mata">Klinik Mata</option>
+                    <option value="Klinik Ortopedi">Klinik Ortopedi</option>
+                    <option value="Klinik Paru">Klinik Paru</option>
+                    <option value="Klinik Syaraf">Klinik Syaraf</option>
+                    <option value="Klinik THT">Klinik THT</option>
+                    <option value="Laboratorium">Laboratorium</option>
+                    <option value="Laundry">Laundry</option>
+                    <option value="Neonatalogi">Neonatalogi</option>
+                    <option value="NICU">NICU</option>
+                    <option value="Obgyn">Obgyn</option>
+                    <option value="PICU">PICU</option>
+                    <option value="R.Direktur">R.Direktur</option>
+                    <option value="R.Jenazah">R.Jenazah</option>
                     <option value="Radiologi">Radiologi</option>
+                    <option value="Ruang VK">Ruang VK</option>
                     <option value="Poli Anak">Poli Anak</option>
+                    <option value="Ruang Rawat Inap Mawar">Ruang Rawat Inap Mawar</option>
                 </select>
             </div>
         </div>
@@ -169,12 +206,49 @@
                     <div>
                         <label class="block text-xs font-semibold text-slate-700 mb-1">1. Area / Gedung *</label>
                         <select id="laporArea" required onchange="populateRoomsAndUnits()" class="w-full border border-slate-300 rounded-xl px-3 py-2 text-sm focus:ring-2 focus:ring-sky-500 focus:outline-none">
-                            <option value="">-- Pilih Area --</option>
-                            <option value="Kinanti 2A">Kinanti 2A</option>
-                            <option value="IGD">IGD</option>
+                            <option value="" selected disabled>-- Pilih dulu ruangan --</option>
+                            <option value="IGD (Instalasi Gawat Darurat)">IGD (Instalasi Gawat Darurat)</option>
+                            <option value="Bag.Keuangan">Bag.Keuangan</option>
+                            <option value="Bag.Penunjang">Bag.Penunjang</option>
+                            <option value="Bag.Umum & Kepeg">Bag.Umum &amp; Kepeg</option>
+                            <option value="CSSD">CSSD</option>
+                            <option value="Gudang Farmasi">Gudang Farmasi</option>
+                            <option value="HCU">HCU</option>
+                            <option value="HEMODIALISA">HEMODIALISA</option>
+                            <option value="IBS">IBS</option>
                             <option value="ICU">ICU</option>
+                            <option value="Kinanti 1B">Kinanti 1B</option>
+                            <option value="Kinanti 2A">Kinanti 2A</option>
+                            <option value="Kinanti 2B">Kinanti 2B</option>
+                            <option value="Kinanti 3A">Kinanti 3A</option>
+                            <option value="Kinanti 3B">Kinanti 3B</option>
+                            <option value="Klinik Anak">Klinik Anak</option>
+                            <option value="Klinik Bedah">Klinik Bedah</option>
+                            <option value="Klinik Dalam">Klinik Dalam</option>
+                            <option value="Klinik DOTS&PDP">Klinik DOTS&amp;PDP</option>
+                            <option value="Klinik Fisioterapi">Klinik Fisioterapi</option>
+                            <option value="Klinik Gigi">Klinik Gigi</option>
+                            <option value="Klinik Jantung">Klinik Jantung</option>
+                            <option value="Klinik Jiwa">Klinik Jiwa</option>
+                            <option value="Klinik Kandungan">Klinik Kandungan</option>
+                            <option value="Klinik Kulit&Kelamin">Klinik Kulit&amp;Kelamin</option>
+                            <option value="Klinik Mata">Klinik Mata</option>
+                            <option value="Klinik Ortopedi">Klinik Ortopedi</option>
+                            <option value="Klinik Paru">Klinik Paru</option>
+                            <option value="Klinik Syaraf">Klinik Syaraf</option>
+                            <option value="Klinik THT">Klinik THT</option>
+                            <option value="Laboratorium">Laboratorium</option>
+                            <option value="Laundry">Laundry</option>
+                            <option value="Neonatalogi">Neonatalogi</option>
+                            <option value="NICU">NICU</option>
+                            <option value="Obgyn">Obgyn</option>
+                            <option value="PICU">PICU</option>
+                            <option value="R.Direktur">R.Direktur</option>
+                            <option value="R.Jenazah">R.Jenazah</option>
                             <option value="Radiologi">Radiologi</option>
+                            <option value="Ruang VK">Ruang VK</option>
                             <option value="Poli Anak">Poli Anak</option>
+                            <option value="Ruang Rawat Inap Mawar">Ruang Rawat Inap Mawar</option>
                         </select>
                     </div>
                     <div>
